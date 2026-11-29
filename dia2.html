@@ -1,0 +1,718 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Día 2 · Calendario de Adviento</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        *, *::before, *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Nunito', sans-serif;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 26px 18px 60px;
+            background-image: linear-gradient(rgba(255, 248, 250, 0.25), rgba(255, 248, 250, 0.25)), url('https://i.imgur.com/T8somga.png');
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            color: #4a3b42;
+            overflow-x: hidden;
+        }
+
+        .top-bar {
+            width: 100%;
+            max-width: 1120px;
+            display: flex;
+            justify-content: flex-start;
+            margin-bottom: 14px;
+            z-index: 20;
+        }
+
+        .back-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            text-decoration: none;
+            color: #8c4a63;
+            background: rgba(255, 255, 255, 0.72);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            padding: 10px 18px;
+            border-radius: 50px;
+            font-weight: 700;
+            font-size: 0.92rem;
+            border: 1px solid rgba(255, 255, 255, 0.8);
+            box-shadow: 0 8px 32px rgba(180, 130, 150, 0.15);
+            transition: transform 0.2s ease, background 0.2s ease;
+        }
+
+        .back-btn:hover {
+            transform: translateY(-2px);
+            background: rgba(255, 255, 255, 0.88);
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 20px;
+            background: rgba(255, 255, 255, 0.72);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            padding: 20px 36px;
+            border-radius: 28px;
+            box-shadow: 0 8px 32px rgba(180, 130, 150, 0.15);
+            border: 1px solid rgba(255, 255, 255, 0.8);
+            max-width: 650px;
+            width: 100%;
+            z-index: 10;
+        }
+
+        h1 {
+            font-family: 'Great Vibes', cursive;
+            font-size: clamp(2.8rem, 6vw, 4.2rem);
+            font-weight: 400;
+            color: #8c4a63;
+            line-height: 1.1;
+            margin-bottom: 6px;
+            text-shadow: 1px 1px 2px rgba(255, 255, 255, 0.8);
+        }
+
+        .subtitle {
+            font-family: 'Nunito', sans-serif;
+            font-size: clamp(0.95rem, 2.5vw, 1.15rem);
+            font-weight: 600;
+            color: #6d535e;
+            letter-spacing: 0.3px;
+        }
+
+        .controls-bar {
+            width: 100%;
+            max-width: 1120px;
+            background: rgba(255, 255, 255, 0.72);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            padding: 14px 22px;
+            border-radius: 24px;
+            box-shadow: 0 8px 32px rgba(180, 130, 150, 0.15);
+            border: 1px solid rgba(255, 255, 255, 0.8);
+            margin-bottom: 20px;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            font-size: 0.92rem;
+            font-weight: 700;
+            color: #6d535e;
+            z-index: 10;
+        }
+
+        .status-msg {
+            color: #8c4a63;
+            font-weight: 700;
+        }
+
+        .actions-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .btn {
+            padding: 9px 16px;
+            border-radius: 16px;
+            border: 1.5px solid rgba(176, 112, 137, 0.45);
+            background: rgba(255, 255, 255, 0.78);
+            color: #8c4a63;
+            font-family: 'Nunito', sans-serif;
+            font-size: 0.88rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: transform 0.18s ease, background 0.2s ease, border-color 0.2s ease;
+        }
+
+        .btn:hover {
+            background: rgba(255, 255, 255, 0.94);
+            transform: translateY(-2px);
+        }
+
+        .btn.active {
+            background: #8c4a63;
+            color: #ffffff;
+            border-color: #8c4a63;
+        }
+
+        .workspace-card {
+            width: 100%;
+            max-width: 1120px;
+            background: rgba(255, 255, 255, 0.72);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            border-radius: 28px;
+            padding: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.8);
+            box-shadow: 0 8px 32px rgba(180, 130, 150, 0.15);
+            z-index: 5;
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+        }
+
+        .canvas-frame {
+            position: relative;
+            width: 100%;
+            aspect-ratio: 36 / 24;
+            min-height: 320px;
+            max-height: 620px;
+            border-radius: 20px;
+            overflow: hidden;
+            background: rgba(255, 252, 253, 0.92);
+            border: 2px dashed rgba(176, 112, 137, 0.55);
+            box-shadow: inset 0 0 24px rgba(140, 74, 99, 0.1);
+        }
+
+        #pixelCanvas {
+            width: 100%;
+            height: 100%;
+            display: block;
+            cursor: crosshair;
+            touch-action: none;
+        }
+
+        .palette-box {
+            background: rgba(255, 255, 255, 0.65);
+            border-radius: 20px;
+            padding: 14px 16px;
+            border: 1px solid rgba(255, 255, 255, 0.85);
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .swatch-btn {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-width: 68px;
+            padding: 8px 10px;
+            border-radius: 16px;
+            border: 2px solid rgba(140, 74, 99, 0.25);
+            background: rgba(255, 255, 255, 0.88);
+            cursor: pointer;
+            font-family: 'Nunito', sans-serif;
+            transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
+        }
+
+        .swatch-btn:hover {
+            transform: translateY(-2px);
+        }
+
+        .swatch-btn.selected {
+            border-color: #8c4a63;
+            box-shadow: 0 6px 18px rgba(140, 74, 99, 0.28);
+            transform: translateY(-3px) scale(1.04);
+        }
+
+        .swatch-btn.completed {
+            opacity: 0.52;
+        }
+
+        .swatch-chip {
+            width: 28px;
+            height: 28px;
+            border-radius: 9px;
+            border: 1.5px solid rgba(36, 26, 33, 0.28);
+            margin-bottom: 4px;
+        }
+
+        .swatch-num {
+            font-size: 0.9rem;
+            font-weight: 800;
+            color: #4a3b42;
+            line-height: 1.1;
+        }
+
+        .swatch-rem {
+            font-size: 0.74rem;
+            font-weight: 700;
+            color: #6d535e;
+            margin-top: 2px;
+        }
+
+        .victory-banner {
+            display: none;
+            margin-top: 22px;
+            max-width: 680px;
+            width: 100%;
+            text-align: center;
+            background: rgba(255, 255, 255, 0.86);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border-radius: 28px;
+            padding: 26px 30px;
+            border: 1px solid rgba(255, 255, 255, 0.92);
+            box-shadow: 0 8px 32px rgba(180, 130, 150, 0.22);
+            z-index: 15;
+        }
+
+        .victory-banner.show {
+            display: block;
+        }
+
+        .victory-banner h2 {
+            font-family: 'Great Vibes', cursive;
+            font-size: 2.8rem;
+            font-weight: 400;
+            color: #8c4a63;
+            margin-bottom: 8px;
+        }
+
+        .victory-banner p {
+            font-size: 1.02rem;
+            font-weight: 700;
+            color: #6d535e;
+            line-height: 1.5;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="top-bar">
+        <a href="index.html" class="back-btn">← Volver al calendario</a>
+    </div>
+
+    <header>
+        <h1>Día 2</h1>
+        <p class="subtitle">Diciembre a tu lado, 24 días haciéndote sonreír</p>
+    </header>
+
+    <section class="controls-bar">
+        <span id="progressText">Pintado: 0 / 864 (0%)</span>
+        <span id="statusMsg" class="status-msg">Elige un número abajo y toca o arrastra sobre el lienzo.</span>
+        <div class="actions-group">
+            <button type="button" id="hintBtn" class="btn">Pistas: OFF</button>
+            <button type="button" id="eraserBtn" class="btn">Goma</button>
+            <button type="button" id="resetBtn" class="btn">Reiniciar</button>
+        </div>
+    </section>
+
+    <main class="workspace-card">
+        <div class="canvas-frame">
+            <canvas id="pixelCanvas"></canvas>
+        </div>
+        <div class="palette-box" id="paletteBox"></div>
+    </main>
+
+    <section class="victory-banner" id="victoryBanner">
+        <h2>dibujo terminado!!</h2>
+        <p id="victoryMessage">este reno te manda un besito navideño de mi parte. Que sigas sonriendo así todo diciembre</p>
+    </section>
+
+    <script>
+        // ==========================================
+        // CONFIGURACIÓN DEL DÍA 2 (EDITA TU MENSAJE AQUÍ)
+        // ==========================================
+        const MENSAJE_COMPLETADO = 'este reno te manda un besito navideño de mi parte. Que sigas sonriendo así todo diciembre';
+        const STORAGE_KEY = 'adviento_dia2_pixelart_v3';
+
+        const COLS = 60;
+        const ROWS = 34;
+
+        // 1: Cielo oscuro | 2: Banda azul horizonte | 3: Nieve/luna/estrellas | 4: Contorno oscuro
+        // 5: Marrón claro | 6: Marrón oscuro | 7: Hocico claro | 8: Rojo corazón/acebo | 9: Rojo bufanda | 10: Rosa mejilla/beso
+        const PALETTE = [
+            { id: 1,  name: 'Cielo nocturno', hex: '#18274b' },
+            { id: 2,  name: 'Azul horizonte', hex: '#2a4774' },
+            { id: 3,  name: 'Nieve y estrellas', hex: '#ffffff' },
+            { id: 4,  name: 'Contorno oscuro', hex: '#130a21' },
+            { id: 5,  name: 'Pelaje marrón', hex: '#bb6943' },
+            { id: 6,  name: 'Cuernos y sombras', hex: '#70412e' },
+            { id: 7,  name: 'Hocico y cara', hex: '#f0b78d' },
+            { id: 8,  name: 'Corazón rojo', hex: '#f01820' },
+            { id: 9,  name: 'Bufanda', hex: '#a51d35' },
+            { id: 10, name: 'Mejillas rosas', hex: '#f17d91' },
+            { id: 11, name: 'Adorno verde', hex: '#416950' },
+            { id: 12, name: 'Sombras profundas', hex: '#5f3036' }
+        ];
+
+        // Mapa 36x24 con oreja izquierda, dos cuernos, ojito cerrado, beso rosa, bufanda y corazón
+        const PIXEL_MAP = [
+  [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],
+  [1,1,1,1,3,3,3,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,3,1,1,1,1,1,1,1,1,1,1,1,1,1,1,3,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],
+  [1,1,1,3,3,2,2,2,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,4,4,4,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,3,1,1,1],
+  [1,1,3,3,2,2,2,2,2,1,1,1,1,3,1,1,4,4,4,1,1,1,1,1,1,1,1,1,4,6,4,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],
+  [1,1,3,3,2,2,2,2,2,1,1,1,1,1,1,1,4,6,4,1,1,1,1,1,1,1,1,4,4,12,6,4,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],
+  [1,1,3,3,2,2,2,2,2,1,1,1,1,1,1,4,6,6,4,4,1,1,1,1,1,1,1,4,6,12,6,4,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],
+  [1,1,1,3,3,2,2,2,1,1,1,1,1,1,1,4,6,12,4,6,4,1,1,1,1,1,1,1,4,6,6,4,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],
+  [1,1,1,1,3,3,3,1,1,1,1,1,1,1,1,4,6,6,6,4,1,4,4,4,4,4,4,4,12,6,4,1,4,4,4,1,1,1,1,1,1,1,1,1,1,1,1,3,1,1,1,1,1,1,1,1,1,1,1,1],
+  [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,4,12,6,6,4,4,4,6,5,5,5,5,6,4,4,4,4,6,5,4,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],
+  [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,4,12,6,6,4,5,5,5,5,5,5,5,5,6,4,6,5,5,4,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],
+  [1,1,1,1,1,1,1,1,1,1,4,4,4,4,4,4,1,4,4,12,4,5,5,5,5,5,5,5,5,5,5,4,5,7,4,1,3,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],
+  [1,1,1,1,1,1,1,1,1,1,4,5,5,5,5,6,4,6,6,4,5,5,5,5,5,5,5,5,5,5,5,5,4,7,4,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],
+  [1,1,1,1,1,1,1,1,1,1,4,5,7,7,5,4,8,4,4,5,4,5,5,5,5,5,5,5,5,5,5,5,6,4,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],
+  [1,1,1,1,1,1,1,1,1,1,4,6,7,7,7,4,9,11,9,8,4,5,7,7,7,7,5,5,5,5,5,12,12,4,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],
+  [1,1,1,1,1,1,1,1,1,1,1,4,5,7,7,7,4,6,4,9,4,7,7,4,4,4,7,5,5,5,5,7,7,4,1,1,1,1,1,4,4,1,4,4,1,1,1,1,1,1,1,1,1,1,1,1,1,3,1,1],
+  [1,1,1,1,1,1,1,1,1,1,1,1,4,5,5,5,6,5,5,4,7,7,12,7,7,7,7,5,5,5,7,7,7,4,1,1,1,1,12,8,8,4,8,8,4,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],
+  [1,1,1,1,1,1,1,1,1,1,1,1,1,4,4,4,5,5,5,5,7,7,7,7,7,7,7,7,5,5,7,7,7,4,1,1,4,4,8,10,8,9,8,8,8,4,1,1,1,1,1,1,1,1,1,1,1,1,1,1],
+  [1,1,1,1,1,1,1,1,1,3,1,1,1,1,4,6,5,5,5,7,7,7,7,7,7,7,7,7,5,5,7,4,7,4,1,1,4,4,5,10,8,8,8,8,8,4,1,1,1,1,1,3,1,1,1,1,1,1,1,1],
+  [1,1,1,1,1,1,1,1,1,1,1,1,1,1,4,6,5,5,5,7,7,7,7,7,7,7,7,7,5,5,5,7,4,4,1,1,4,4,8,8,8,8,8,8,9,4,1,1,1,1,1,1,1,1,1,1,1,1,1,1],
+  [1,1,1,1,1,1,1,1,1,1,1,1,1,1,4,6,5,5,5,7,7,7,7,4,4,4,4,7,7,4,4,12,7,7,4,1,1,1,12,8,8,8,8,9,4,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],
+  [2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,4,5,5,5,7,7,10,10,10,10,7,7,7,7,7,4,7,7,10,4,2,2,2,2,4,8,8,9,4,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2],
+  [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,4,6,5,5,7,7,10,10,10,10,7,7,7,7,7,12,10,4,7,4,2,2,2,2,2,2,4,9,4,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],
+  [2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,4,5,5,5,7,10,10,10,10,7,7,7,7,7,7,10,4,7,4,2,2,2,2,2,2,2,4,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2],
+  [2,2,3,2,2,2,2,2,2,2,2,2,2,2,2,2,4,6,5,5,7,7,7,7,7,7,7,7,7,7,7,10,4,7,4,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2],
+  [2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,4,6,5,5,7,7,7,7,7,7,7,7,7,5,4,7,4,2,2,2,2,2,2,2,2,2,2,2,3,2,2,2,2,2,2,2,2,2,2,2,2,2,2],
+  [2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,4,4,6,5,7,7,7,7,7,7,7,7,7,7,4,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2],
+  [2,2,2,2,2,2,2,2,2,2,2,2,3,2,2,2,2,2,4,9,4,4,6,5,7,7,7,7,7,5,4,4,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2],
+  [2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,4,9,9,9,4,4,4,4,4,4,4,4,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2],
+  [3,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,4,6,4,9,9,9,9,9,9,9,9,9,4,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,3],
+  [3,3,3,2,2,2,2,2,2,2,2,2,2,2,2,2,4,6,5,5,4,4,4,9,9,9,9,9,4,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,3,3,3],
+  [3,3,3,3,3,2,2,2,2,2,2,2,2,2,3,4,6,5,5,5,5,5,5,4,4,4,4,4,9,4,3,3,3,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,3,3,3,3,3,3],
+  [3,3,3,3,3,3,3,3,3,3,3,3,3,3,4,6,5,5,5,5,5,5,5,7,7,4,9,9,9,4,3,3,3,3,3,3,3,3,3,2,2,2,2,2,2,2,2,2,3,3,3,3,3,3,3,3,3,3,3,3],
+  [3,3,3,3,3,3,3,3,3,3,3,3,3,4,6,5,5,5,5,5,5,5,7,7,7,4,9,9,9,4,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3],
+  [3,3,3,3,3,3,3,3,3,3,3,3,3,4,5,5,5,5,4,6,5,7,7,7,7,4,9,9,9,4,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3],
+];
+        const canvas = document.getElementById('pixelCanvas');
+        const ctx = canvas.getContext('2d');
+        const paletteBox = document.getElementById('paletteBox');
+        const progressText = document.getElementById('progressText');
+        const statusMsg = document.getElementById('statusMsg');
+        const hintBtn = document.getElementById('hintBtn');
+        const eraserBtn = document.getElementById('eraserBtn');
+        const resetBtn = document.getElementById('resetBtn');
+        const victoryBanner = document.getElementById('victoryBanner');
+        const victoryMessage = document.getElementById('victoryMessage');
+
+        let paintedGrid = Array.from({ length: ROWS }, () => Array(COLS).fill(0));
+        let selectedColorId = 1;
+        let eraserMode = false;
+        let hintsEnabled = false;
+        let isPointerDown = false;
+        let lastPaintedKey = '';
+        let completedCelebrated = false;
+
+        let viewW = 900;
+        let viewH = 600;
+        let cellW = 25;
+        let cellH = 25;
+
+        const colorLookup = Object.fromEntries(PALETTE.map(c => [c.id, c]));
+
+        function countColorTotals() {
+            const totals = {};
+            const painted = {};
+            for (const item of PALETTE) {
+                totals[item.id] = 0;
+                painted[item.id] = 0;
+            }
+            for (let r = 0; r < ROWS; r++) {
+                for (let c = 0; c < COLS; c++) {
+                    const target = PIXEL_MAP[r][c];
+                    totals[target] = (totals[target] || 0) + 1;
+                    if (paintedGrid[r][c] === target) {
+                        painted[target] = (painted[target] || 0) + 1;
+                    }
+                }
+            }
+            return { totals, painted };
+        }
+
+        function saveState() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify({
+                    paintedGrid,
+                    selectedColorId
+                }));
+            } catch (_) {}
+        }
+
+        function loadState() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (!raw) return;
+                const parsed = JSON.parse(raw);
+                if (Array.isArray(parsed.paintedGrid) && parsed.paintedGrid.length === ROWS) {
+                    for (let r = 0; r < ROWS; r++) {
+                        if (!Array.isArray(parsed.paintedGrid[r]) || parsed.paintedGrid[r].length !== COLS) return;
+                    }
+                    paintedGrid = parsed.paintedGrid;
+                }
+                if (typeof parsed.selectedColorId === 'number' && colorLookup[parsed.selectedColorId]) {
+                    selectedColorId = parsed.selectedColorId;
+                }
+            } catch (_) {}
+        }
+
+        function buildPaletteUI() {
+            paletteBox.innerHTML = '';
+            const { totals, painted } = countColorTotals();
+
+            for (const item of PALETTE) {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'swatch-btn';
+                btn.dataset.colorId = String(item.id);
+
+                const isDone = painted[item.id] >= totals[item.id];
+                if (!eraserMode && selectedColorId === item.id) {
+                    btn.classList.add('selected');
+                }
+                if (isDone) {
+                    btn.classList.add('completed');
+                }
+
+                const rem = Math.max(0, totals[item.id] - painted[item.id]);
+
+                btn.innerHTML = `
+                    <span class="swatch-chip" style="background:${item.hex};"></span>
+                    <span class="swatch-num">${item.id}</span>
+                    <span class="swatch-rem">${isDone ? 'Listo' : `${rem} faltan`}</span>
+                `;
+
+                btn.title = `${item.id}: ${item.name}`;
+                btn.addEventListener('click', () => {
+                    selectedColorId = item.id;
+                    eraserMode = false;
+                    eraserBtn.classList.remove('active');
+                    updatePaletteUI();
+                    drawGrid();
+                    statusMsg.textContent = `Color ${item.id} (${item.name}) seleccionado.`;
+                });
+
+                paletteBox.appendChild(btn);
+            }
+        }
+
+        function updatePaletteUI() {
+            const { totals, painted } = countColorTotals();
+            const buttons = paletteBox.querySelectorAll('.swatch-btn');
+
+            buttons.forEach(btn => {
+                const id = Number(btn.dataset.colorId);
+                const isDone = painted[id] >= totals[id];
+                const rem = Math.max(0, totals[id] - painted[id]);
+
+                btn.classList.toggle('selected', !eraserMode && selectedColorId === id);
+                btn.classList.toggle('completed', isDone);
+
+                const remEl = btn.querySelector('.swatch-rem');
+                if (remEl) {
+                    remEl.textContent = isDone ? 'Listo' : `${rem} faltan`;
+                }
+            });
+        }
+
+        function computeMetrics() {
+            const rect = canvas.parentElement.getBoundingClientRect();
+            const dpr = window.devicePixelRatio || 1;
+            viewW = Math.max(280, Math.floor(rect.width));
+            viewH = Math.max(200, Math.floor(rect.height));
+
+            canvas.width = Math.floor(viewW * dpr);
+            canvas.height = Math.floor(viewH * dpr);
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+            cellW = viewW / COLS;
+            cellH = viewH / ROWS;
+        }
+
+        function drawGrid() {
+            ctx.clearRect(0, 0, viewW, viewH);
+            const showNumbers = Math.min(cellW, cellH) >= 15;
+            const fontSize = Math.max(9, Math.min(cellW, cellH) * 0.44);
+
+            for (let r = 0; r < ROWS; r++) {
+                for (let c = 0; c < COLS; c++) {
+                    const x = c * cellW;
+                    const y = r * cellH;
+                    const targetId = PIXEL_MAP[r][c];
+                    const paintedId = paintedGrid[r][c];
+                    const isCorrect = paintedId === targetId;
+
+                    if (isCorrect) {
+                        ctx.fillStyle = colorLookup[paintedId].hex;
+                        ctx.fillRect(x, y, cellW + 0.35, cellH + 0.35);
+                    } else {
+                        const isHinted = hintsEnabled && !eraserMode && targetId === selectedColorId;
+                        ctx.fillStyle = isHinted ? 'rgba(255, 224, 236, 0.92)' : 'rgba(255, 255, 255, 0.72)';
+                        ctx.fillRect(x, y, cellW + 0.35, cellH + 0.35);
+
+                        if (isHinted) {
+                            ctx.strokeStyle = '#8c4a63';
+                            ctx.lineWidth = 1.6;
+                            ctx.strokeRect(x + 1.5, y + 1.5, cellW - 3, cellH - 3);
+                        }
+
+                        if (showNumbers) {
+                            ctx.fillStyle = isHinted ? '#8c4a63' : 'rgba(74, 59, 66, 0.78)';
+                            ctx.font = `700 ${fontSize}px Nunito, sans-serif`;
+                            ctx.textAlign = 'center';
+                            ctx.textBaseline = 'middle';
+                            ctx.fillText(String(targetId), x + cellW / 2, y + cellH / 2 + 0.5);
+                        }
+                    }
+
+                    ctx.strokeStyle = 'rgba(140, 74, 99, 0.22)';
+                    ctx.lineWidth = 1;
+                    ctx.strokeRect(x, y, cellW, cellH);
+                }
+            }
+        }
+
+        function updateProgressAndVictory() {
+            const totalCells = COLS * ROWS;
+            let correctCells = 0;
+
+            for (let r = 0; r < ROWS; r++) {
+                for (let c = 0; c < COLS; c++) {
+                    if (paintedGrid[r][c] === PIXEL_MAP[r][c]) {
+                        correctCells++;
+                    }
+                }
+            }
+
+            const pct = Math.round((correctCells / totalCells) * 100);
+            progressText.textContent = `Pintado: ${correctCells} / ${totalCells} (${pct}%)`;
+
+            updatePaletteUI();
+
+            if (correctCells === totalCells) {
+                victoryMessage.textContent = MENSAJE_COMPLETADO;
+                victoryBanner.classList.add('show');
+                statusMsg.textContent = MENSAJE_COMPLETADO;
+                if (!completedCelebrated) {
+                    completedCelebrated = true;
+                    victoryBanner.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                }
+            } else {
+                completedCelebrated = false;
+                victoryBanner.classList.remove('show');
+            }
+        }
+
+        function getCellFromPointer(e) {
+            const rect = canvas.getBoundingClientRect();
+            const px = e.clientX - rect.left;
+            const py = e.clientY - rect.top;
+            const c = Math.floor(px / cellW);
+            const r = Math.floor(py / cellH);
+            if (r < 0 || r >= ROWS || c < 0 || c >= COLS) return null;
+            return { r, c };
+        }
+
+        function paintAtCell(r, c) {
+            const key = `${r}-${c}-${eraserMode ? 'e' : selectedColorId}`;
+            if (key === lastPaintedKey) return;
+            lastPaintedKey = key;
+
+            const targetId = PIXEL_MAP[r][c];
+
+            if (eraserMode) {
+                if (paintedGrid[r][c] !== 0) {
+                    paintedGrid[r][c] = 0;
+                    saveState();
+                    updateProgressAndVictory();
+                    drawGrid();
+                    statusMsg.textContent = 'Casilla borrada.';
+                }
+                return;
+            }
+
+            if (paintedGrid[r][c] === selectedColorId) return;
+
+            if (selectedColorId === targetId) {
+                paintedGrid[r][c] = selectedColorId;
+                saveState();
+                updateProgressAndVictory();
+                drawGrid();
+                if (!completedCelebrated) {
+                    statusMsg.textContent = `¡Bien! Número ${targetId} pintado.`;
+                }
+            } else {
+                statusMsg.textContent = `Esa casilla es del número ${targetId}, no del ${selectedColorId}.`;
+            }
+        }
+
+        canvas.addEventListener('pointerdown', (e) => {
+            const cell = getCellFromPointer(e);
+            if (!cell) return;
+            e.preventDefault();
+            isPointerDown = true;
+            lastPaintedKey = '';
+            canvas.setPointerCapture(e.pointerId);
+            paintAtCell(cell.r, cell.c);
+        });
+
+        canvas.addEventListener('pointermove', (e) => {
+            if (!isPointerDown) return;
+            const cell = getCellFromPointer(e);
+            if (!cell) return;
+            e.preventDefault();
+            paintAtCell(cell.r, cell.c);
+        });
+
+        function stopPointer(e) {
+            if (!isPointerDown) return;
+            isPointerDown = false;
+            lastPaintedKey = '';
+            if (e && e.pointerId !== undefined && canvas.hasPointerCapture(e.pointerId)) {
+                canvas.releasePointerCapture(e.pointerId);
+            }
+        }
+
+        canvas.addEventListener('pointerup', stopPointer);
+        canvas.addEventListener('pointercancel', stopPointer);
+
+        hintBtn.addEventListener('click', () => {
+            hintsEnabled = !hintsEnabled;
+            hintBtn.classList.toggle('active', hintsEnabled);
+            hintBtn.textContent = hintsEnabled ? 'Pistas: ON' : 'Pistas: OFF';
+            drawGrid();
+        });
+
+        eraserBtn.addEventListener('click', () => {
+            eraserMode = !eraserMode;
+            eraserBtn.classList.toggle('active', eraserMode);
+            updatePaletteUI();
+            statusMsg.textContent = eraserMode
+                ? 'Goma activada: toca casillas pintadas para borrarlas.'
+                : `Color ${selectedColorId} activo.`;
+        });
+
+        resetBtn.addEventListener('click', () => {
+            paintedGrid = Array.from({ length: ROWS }, () => Array(COLS).fill(0));
+            eraserMode = false;
+            eraserBtn.classList.remove('active');
+            completedCelebrated = false;
+            saveState();
+            updateProgressAndVictory();
+            drawGrid();
+            statusMsg.textContent = 'Lienzo reiniciado. ¡A pintar de nuevo!';
+        });
+
+        window.addEventListener('resize', () => {
+            computeMetrics();
+            drawGrid();
+        });
+
+        loadState();
+        buildPaletteUI();
+        computeMetrics();
+        updateProgressAndVictory();
+        drawGrid();
+    </script>
+</body>
+</html>
