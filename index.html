@@ -24,7 +24,6 @@
             flex-direction: column;
             align-items: center;
             padding: 30px 20px 50px;
-            /* CAMBIA 'fondo.jpg' POR EL NOMBRE DE TU IMAGEN EN GITHUB */
             background-image: linear-gradient(rgba(255, 248, 250, 0.25), rgba(255, 248, 250, 0.25)), url('https://i.imgur.com/sMM84WH.jpeg');
             background-size: cover;
             background-position: center;
@@ -71,7 +70,7 @@
             gap: 18px;
             max-width: 900px;
             width: 100%;
-            perspective: 1200px; /* Necesario para el efecto 3D de la ventana */
+            perspective: 1200px;
         }
 
         @media (min-width: 768px) {
@@ -88,7 +87,6 @@
             border-radius: 20px;
             cursor: pointer;
             user-select: none;
-            /* Fondo interior que se ve cuando se abre la puerta */
             background: rgba(255, 240, 245, 0.9);
             box-shadow: inset 0 0 15px rgba(140, 74, 99, 0.2), 0 6px 16px rgba(0, 0, 0, 0.12);
             transition: transform 0.2s ease, box-shadow 0.2s ease;
@@ -133,14 +131,12 @@
             font-size: 1.9rem;
             font-weight: 800;
             color: #8c4a63;
-            /* Bisagra a la izquierda */
             transform-origin: left center;
             transition: transform 0.85s cubic-bezier(0.34, 1.35, 0.64, 1), background 0.3s ease;
             backface-visibility: hidden;
             z-index: 2;
         }
 
-        /* Estilo cuando la casilla aún no está disponible */
         .day-slot.locked {
             cursor: not-allowed;
         }
@@ -151,18 +147,15 @@
             color: rgba(110, 90, 100, 0.65);
         }
 
-        /* Estilo para días que ya pasaron (opcional, sutil toque rosado) */
         .day-slot.past .door {
             background: rgba(255, 238, 244, 0.82);
         }
 
-        /* Animación de apertura de ventana */
         .day-slot.opening .door {
             transform: rotateY(-125deg);
             background: rgba(255, 255, 255, 0.95);
         }
 
-        /* Animación de vibración si se pulsa un día bloqueado */
         @keyframes shake {
             0%, 100% { transform: translateX(0); }
             20% { transform: translateX(-5px) rotate(-1deg); }
@@ -175,7 +168,6 @@
             animation: shake 0.4s ease-in-out;
         }
 
-        /* Aviso flotante cuando intentan abrir un día futuro */
         .toast {
             position: fixed;
             bottom: 25px;
@@ -220,11 +212,8 @@
         // ==========================================
         // CONFIGURACIÓN DE FECHA Y PRUEBAS
         // ==========================================
-        // Pon 'true' si quieres poder abrir cualquier día ahora mismo para probarlo.
-        // Cuando lo subas definitivo para diciembre, déjalo en 'false'.
-        const MODO_PRUEBA = true; 
+        const MODO_PRUEBA = true;
 
-        // Orden desordenado clásico de calendario de adviento (o puedes poner del 1 al 24 en orden)
         const ordenDias = [
             14, 3, 21, 8, 17, 1,
             24, 11, 5, 19, 12, 6,
@@ -236,15 +225,12 @@
             if (MODO_PRUEBA) return true;
 
             const hoy = new Date();
-            const mes = hoy.getMonth(); // En JS: Enero = 0 ... Noviembre = 10, Diciembre = 11
+            const mes = hoy.getMonth(); // Enero = 0 ... Diciembre = 11
             const diaActual = hoy.getDate();
 
-            // Si estamos en diciembre (mes 11), se abre si el día actual es mayor o igual al de la casilla
             if (mes === 11) {
                 return diaActual >= numeroDia;
             }
-            
-            // Si aún es noviembre o antes, todos bloqueados
             return false;
         }
 
@@ -257,7 +243,15 @@
             }, 2500);
         }
 
-        // Generar las 24 casillas
+        function resetearPuertasAbiertas() {
+            document.querySelectorAll('.day-slot.opening').forEach(el => {
+                el.classList.remove('opening');
+                delete el.dataset.navigating;
+            });
+        }
+
+        window.addEventListener('pageshow', resetearPuertasAbiertas);
+
         ordenDias.forEach(dia => {
             const slot = document.createElement('div');
             slot.classList.add('day-slot');
@@ -267,12 +261,10 @@
                 slot.classList.add('locked');
             }
 
-            // Interior de la casilla (se ve al abrir la puerta)
             const innerGlow = document.createElement('div');
             innerGlow.classList.add('inner-glow');
             innerGlow.textContent = `Día ${dia}`;
 
-            // Puerta de la ventanita
             const door = document.createElement('div');
             door.classList.add('door');
             door.textContent = dia;
@@ -283,19 +275,16 @@
             slot.addEventListener('click', () => {
                 if (!desbloqueado) {
                     slot.classList.remove('shake');
-                    void slot.offsetWidth; // Reinicia animación
+                    void slot.offsetWidth;
                     slot.classList.add('shake');
                     mostrarAviso(`Aún no es ${dia} de diciembre, ¡un poquito de paciencia!`);
                     return;
                 }
 
-                // Evitar doble clic mientras se abre
-                if (slot.classList.contains('opening')) return;
-
-                // Activar transición 3D de apertura
+                if (slot.dataset.navigating === '1') return;
+                slot.dataset.navigating = '1';
                 slot.classList.add('opening');
 
-                // Esperar a que termine la animación de la ventana antes de ir a diaX.html
                 setTimeout(() => {
                     window.location.href = `dia${dia}.html`;
                 }, 750);
