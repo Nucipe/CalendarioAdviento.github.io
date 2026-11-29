@@ -1,0 +1,902 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Día 1 · Calendario de Adviento</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        *, *::before, *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Nunito', sans-serif;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 26px 18px 60px;
+            background-image: linear-gradient(rgba(255, 248, 250, 0.25), rgba(255, 248, 250, 0.25)), url('https://i.imgur.com/T8somga.png');
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            color: #4a3b42;
+            overflow-x: hidden;
+        }
+
+        .top-bar {
+            width: 100%;
+            max-width: 1120px;
+            display: flex;
+            justify-content: flex-start;
+            margin-bottom: 14px;
+            z-index: 20;
+        }
+
+        .back-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            text-decoration: none;
+            color: #8c4a63;
+            background: rgba(255, 255, 255, 0.72);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            padding: 10px 18px;
+            border-radius: 50px;
+            font-weight: 700;
+            font-size: 0.92rem;
+            border: 1px solid rgba(255, 255, 255, 0.8);
+            box-shadow: 0 8px 32px rgba(180, 130, 150, 0.15);
+            transition: transform 0.2s ease, background 0.2s ease;
+        }
+
+        .back-btn:hover {
+            transform: translateY(-2px);
+            background: rgba(255, 255, 255, 0.88);
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 20px;
+            background: rgba(255, 255, 255, 0.72);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            padding: 20px 36px;
+            border-radius: 28px;
+            box-shadow: 0 8px 32px rgba(180, 130, 150, 0.15);
+            border: 1px solid rgba(255, 255, 255, 0.8);
+            max-width: 650px;
+            width: 100%;
+            z-index: 10;
+        }
+
+        h1 {
+            font-family: 'Great Vibes', cursive;
+            font-size: clamp(2.8rem, 6vw, 4.2rem);
+            font-weight: 400;
+            color: #8c4a63;
+            line-height: 1.1;
+            margin-bottom: 6px;
+            text-shadow: 1px 1px 2px rgba(255, 255, 255, 0.8);
+        }
+
+        .subtitle {
+            font-family: 'Nunito', sans-serif;
+            font-size: clamp(0.95rem, 2.5vw, 1.15rem);
+            font-weight: 600;
+            color: #6d535e;
+            letter-spacing: 0.3px;
+        }
+
+        .controls-bar {
+            width: 100%;
+            max-width: 1120px;
+            background: rgba(255, 255, 255, 0.72);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            padding: 14px 22px;
+            border-radius: 24px;
+            box-shadow: 0 8px 32px rgba(180, 130, 150, 0.15);
+            border: 1px solid rgba(255, 255, 255, 0.8);
+            margin-bottom: 20px;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            font-size: 0.92rem;
+            font-weight: 700;
+            color: #6d535e;
+            z-index: 10;
+        }
+
+        .status-msg {
+            color: #8c4a63;
+            font-weight: 700;
+        }
+
+        .btn {
+            padding: 10px 18px;
+            border-radius: 16px;
+            border: 1.5px solid rgba(176, 112, 137, 0.45);
+            background: rgba(255, 255, 255, 0.78);
+            color: #8c4a63;
+            font-family: 'Nunito', sans-serif;
+            font-size: 0.9rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: transform 0.18s ease, background 0.2s ease;
+        }
+
+        .btn:hover {
+            background: rgba(255, 255, 255, 0.92);
+            transform: translateY(-2px);
+        }
+
+        .table-card {
+            width: 100%;
+            max-width: 1120px;
+            background: rgba(255, 255, 255, 0.72);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            border-radius: 28px;
+            padding: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.8);
+            box-shadow: 0 8px 32px rgba(180, 130, 150, 0.15);
+            z-index: 5;
+        }
+
+        .table-surface {
+            position: relative;
+            width: 100%;
+            aspect-ratio: 4 / 3;
+            min-height: 540px;
+            border-radius: 20px;
+            overflow: hidden;
+            background: rgba(255, 248, 250, 0.42);
+            border: 2px dashed rgba(176, 112, 137, 0.55);
+            box-shadow: inset 0 0 28px rgba(140, 74, 99, 0.12);
+        }
+
+        @media (max-width: 640px) {
+            .table-surface {
+                aspect-ratio: 3 / 4;
+                min-height: 580px;
+            }
+        }
+
+        #puzzleCanvas {
+            width: 100%;
+            height: 100%;
+            display: block;
+            cursor: grab;
+            touch-action: none;
+        }
+
+        #puzzleCanvas.dragging {
+            cursor: grabbing;
+        }
+
+        .victory-banner {
+            display: none;
+            margin-top: 22px;
+            max-width: 680px;
+            width: 100%;
+            text-align: center;
+            background: rgba(255, 255, 255, 0.86);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border-radius: 28px;
+            padding: 26px 30px;
+            border: 1px solid rgba(255, 255, 255, 0.92);
+            box-shadow: 0 8px 32px rgba(180, 130, 150, 0.22);
+            z-index: 15;
+        }
+
+        .victory-banner.show {
+            display: block;
+        }
+
+        .victory-banner h2 {
+            font-family: 'Great Vibes', cursive;
+            font-size: 2.8rem;
+            font-weight: 400;
+            color: #8c4a63;
+            margin-bottom: 8px;
+        }
+
+        .victory-banner p {
+            font-size: 1.02rem;
+            font-weight: 700;
+            color: #6d535e;
+            line-height: 1.5;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="top-bar">
+        <a href="index.html" class="back-btn">← Volver al calendario</a>
+    </div>
+
+    <header>
+        <h1>Día 1</h1>
+        <p class="subtitle">Diciembre a tu lado, 24 días haciéndote sonreír</p>
+    </header>
+
+    <section class="controls-bar">
+        <span id="progressText">Bloques en mesa: 48 · Mayor unión: 1 / 48</span>
+        <span id="statusMsg" class="status-msg">Une piezas vecinas en cualquier parte de la mesa y arrastra el bloque entero.</span>
+        <button type="button" id="scatterBtn" class="btn">Esparcir piezas</button>
+    </section>
+
+    <main class="table-card">
+        <div class="table-surface">
+            <canvas id="puzzleCanvas"></canvas>
+        </div>
+    </main>
+
+    <section class="victory-banner" id="victoryBanner">
+        <h2>puzzle hecho!!</h2>
+        <p id="victoryMessage">te suena la fot? es de hace 2 navidades y aun asi parece que fue ayer. Nos vemos mañana con otro jueguito</p>
+    </section>
+
+    <script>
+        // ==========================================
+        // CONFIGURACIÓN DEL PUZLE (EDITA AQUÍ TU URL)
+        // ==========================================
+        const URL_IMAGEN_PUZLE = 'https://i.imgur.com/Tj1F4L6.jpeg';
+        const MENSAJE_COMPLETADO = 'te suena la foto? es de hace 2 navidades y aun asi parece que fue ayer. Nos vemos mañana con otro jueguito';
+
+        // 8 columnas x 6 filas = 48 piezas más grandes y cómodas
+        const COLS = 8;
+        const ROWS = 6;
+
+        const scatterBtn = document.getElementById('scatterBtn');
+        const progressText = document.getElementById('progressText');
+        const statusMsg = document.getElementById('statusMsg');
+        const canvas = document.getElementById('puzzleCanvas');
+        const ctx = canvas.getContext('2d');
+        const victoryBanner = document.getElementById('victoryBanner');
+        const victoryMessage = document.getElementById('victoryMessage');
+
+        let sourceImg = new Image();
+        sourceImg.crossOrigin = 'anonymous';
+
+        let groups = [];
+        let hEdges = [];
+        let vEdges = [];
+
+        let viewW = 900;
+        let viewH = 675;
+
+        let boardX = 0;
+        let boardY = 0;
+        let boardW = 0;
+        let boardH = 0;
+        let cellW = 0;
+        let cellH = 0;
+        let tabSize = 0;
+
+        let activeGroup = null;
+        let pointerOffsetX = 0;
+        let pointerOffsetY = 0;
+        let activePointerId = null;
+        let puzzleCompleted = false;
+
+        function generateEdges() {
+            hEdges = Array.from({ length: ROWS - 1 }, () =>
+                Array.from({ length: COLS }, () => (Math.random() < 0.5 ? 1 : -1))
+            );
+            vEdges = Array.from({ length: ROWS }, () =>
+                Array.from({ length: COLS - 1 }, () => (Math.random() < 0.5 ? 1 : -1))
+            );
+        }
+
+        function traceHorizontalEdge(targetCtx, x1, y, x2, y2, tabDir, size) {
+            if (tabDir === 0) {
+                targetCtx.lineTo(x2, y2);
+                return;
+            }
+            const span = x2 - x1;
+            const sign = span >= 0 ? 1 : -1;
+            const len = Math.abs(span);
+            const neck = len * 0.11;
+            const head = Math.min(size * 0.85, len * 0.2);
+            const mid = x1 + sign * (len * 0.5);
+
+            targetCtx.lineTo(mid - sign * neck, y);
+            targetCtx.bezierCurveTo(
+                mid - sign * neck, y + tabDir * head * 0.55,
+                mid - sign * (neck + head * 0.65), y + tabDir * head,
+                mid, y + tabDir * head
+            );
+            targetCtx.bezierCurveTo(
+                mid + sign * (neck + head * 0.65), y + tabDir * head,
+                mid + sign * neck, y + tabDir * head * 0.55,
+                mid + sign * neck, y
+            );
+            targetCtx.lineTo(x2, y2);
+        }
+
+        function traceVerticalEdge(targetCtx, x, y1, x2, y2, tabDir, size) {
+            if (tabDir === 0) {
+                targetCtx.lineTo(x2, y2);
+                return;
+            }
+            const span = y2 - y1;
+            const sign = span >= 0 ? 1 : -1;
+            const len = Math.abs(span);
+            const neck = len * 0.11;
+            const head = Math.min(size * 0.85, len * 0.2);
+            const mid = y1 + sign * (len * 0.5);
+
+            targetCtx.lineTo(x, mid - sign * neck);
+            targetCtx.bezierCurveTo(
+                x + tabDir * head * 0.55, mid - sign * neck,
+                x + tabDir * head, mid - sign * (neck + head * 0.65),
+                x + tabDir * head, mid
+            );
+            targetCtx.bezierCurveTo(
+                x + tabDir * head, mid + sign * (neck + head * 0.65),
+                x + tabDir * head * 0.55, mid + sign * neck,
+                x, mid + sign * neck
+            );
+            targetCtx.lineTo(x2, y2);
+        }
+
+        function tracePiecePath(targetCtx, r, c, w, h, pad, size) {
+            const left = pad;
+            const top = pad;
+            const right = pad + w;
+            const bottom = pad + h;
+
+            const topTab = r === 0 ? 0 : hEdges[r - 1][c];
+            const rightTab = c === COLS - 1 ? 0 : vEdges[r][c];
+            const bottomTab = r === ROWS - 1 ? 0 : hEdges[r][c];
+            const leftTab = c === 0 ? 0 : vEdges[r][c - 1];
+
+            targetCtx.beginPath();
+            targetCtx.moveTo(left, top);
+            traceHorizontalEdge(targetCtx, left, top, right, top, topTab, size);
+            traceVerticalEdge(targetCtx, right, top, right, bottom, rightTab, size);
+            traceHorizontalEdge(targetCtx, right, bottom, left, bottom, bottomTab, size);
+            traceVerticalEdge(targetCtx, left, bottom, left, top, leftTab, size);
+            targetCtx.closePath();
+        }
+
+        function getImageFitRect(imgW, imgH, targetW, targetH) {
+            const imgRatio = imgW / imgH;
+            const targetRatio = targetW / targetH;
+            let drawW, drawH, offsetX, offsetY;
+
+            if (imgRatio > targetRatio) {
+                drawH = targetH;
+                drawW = targetH * imgRatio;
+                offsetX = (targetW - drawW) / 2;
+                offsetY = 0;
+            } else {
+                drawW = targetW;
+                drawH = targetW / imgRatio;
+                offsetX = 0;
+                offsetY = (targetH - drawH) / 2;
+            }
+            return { drawW, drawH, offsetX, offsetY };
+        }
+
+        function computeLayoutMetrics() {
+            const rect = canvas.parentElement.getBoundingClientRect();
+            const dpr = window.devicePixelRatio || 1;
+            viewW = Math.max(300, Math.floor(rect.width));
+            viewH = Math.max(260, Math.floor(rect.height));
+
+            canvas.width = viewW * dpr;
+            canvas.height = viewH * dpr;
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+            const maxBoardW = viewW * 0.56;
+            const maxBoardH = viewH * 0.58;
+            const targetAspect = COLS / ROWS;
+
+            if (maxBoardW / maxBoardH > targetAspect) {
+                boardH = maxBoardH;
+                boardW = boardH * targetAspect;
+            } else {
+                boardW = maxBoardW;
+                boardH = boardW / targetAspect;
+            }
+
+            boardX = (viewW - boardW) / 2;
+            boardY = (viewH - boardH) / 2;
+
+            cellW = boardW / COLS;
+            cellH = boardH / ROWS;
+            tabSize = Math.ceil(Math.min(cellW, cellH) * 0.24);
+        }
+
+        function createPieceCanvas(r, c, totalW, totalH, fit, dpr) {
+            const pCanvas = document.createElement('canvas');
+            pCanvas.width = Math.ceil(totalW * dpr);
+            pCanvas.height = Math.ceil(totalH * dpr);
+            const pCtx = pCanvas.getContext('2d');
+            pCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+            pCtx.save();
+            tracePiecePath(pCtx, r, c, cellW, cellH, tabSize, tabSize);
+            pCtx.clip();
+
+            if (fit) {
+                const destX = -(c * cellW + tabSize) + fit.offsetX;
+                const destY = -(r * cellH + tabSize) + fit.offsetY;
+                pCtx.drawImage(sourceImg, destX, destY, fit.drawW, fit.drawH);
+            } else {
+                pCtx.fillStyle = '#f6e4ec';
+                pCtx.fillRect(0, 0, totalW, totalH);
+            }
+
+            pCtx.restore();
+
+            pCtx.save();
+            tracePiecePath(pCtx, r, c, cellW, cellH, tabSize, tabSize);
+            pCtx.strokeStyle = 'rgba(140, 74, 99, 0.55)';
+            pCtx.lineWidth = 1.5;
+            pCtx.stroke();
+            pCtx.restore();
+
+            return pCanvas;
+        }
+
+        function buildGroups(keepCurrentGroups = false) {
+            const dpr = window.devicePixelRatio || 1;
+            const fit = sourceImg.complete && sourceImg.naturalWidth > 0
+                ? getImageFitRect(sourceImg.naturalWidth, sourceImg.naturalHeight, boardW, boardH)
+                : null;
+
+            const totalW = cellW + tabSize * 2;
+            const totalH = cellH + tabSize * 2;
+
+            const prevGroupSnapshots = keepCurrentGroups
+                ? groups.map(g => ({
+                    id: g.id,
+                    nx: g.nx,
+                    ny: g.ny,
+                    tilt: g.tilt,
+                    keys: g.pieces.map(p => `${p.r}-${p.c}`)
+                }))
+                : null;
+
+            if (prevGroupSnapshots) {
+                const nextGroups = [];
+                for (const snap of prevGroupSnapshots) {
+                    const gPieces = snap.keys.map(key => {
+                        const [rStr, cStr] = key.split('-');
+                        const r = Number(rStr);
+                        const c = Number(cStr);
+                        return {
+                            r,
+                            c,
+                            canvas: createPieceCanvas(r, c, totalW, totalH, fit, dpr),
+                            w: totalW,
+                            h: totalH,
+                            relX: c * cellW,
+                            relY: r * cellH
+                        };
+                    });
+
+                    nextGroups.push({
+                        id: snap.id,
+                        x: snap.nx * viewW,
+                        y: snap.ny * viewH,
+                        nx: snap.nx,
+                        ny: snap.ny,
+                        tilt: snap.tilt,
+                        pieces: gPieces
+                    });
+                }
+                groups = nextGroups;
+            } else {
+                groups = [];
+                for (let r = 0; r < ROWS; r++) {
+                    for (let c = 0; c < COLS; c++) {
+                        groups.push({
+                            id: `${r}-${c}`,
+                            x: 0,
+                            y: 0,
+                            nx: 0,
+                            ny: 0,
+                            tilt: (Math.random() - 0.5) * 0.24,
+                            pieces: [{
+                                r,
+                                c,
+                                canvas: createPieceCanvas(r, c, totalW, totalH, fit, dpr),
+                                w: totalW,
+                                h: totalH,
+                                relX: c * cellW,
+                                relY: r * cellH
+                            }]
+                        });
+                    }
+                }
+                scatterGroupsUnorganized();
+            }
+        }
+
+        function getGroupBounds(group) {
+            let minX = Infinity;
+            let minY = Infinity;
+            let maxX = -Infinity;
+            let maxY = -Infinity;
+
+            for (const p of group.pieces) {
+                const px = group.x + p.relX - tabSize;
+                const py = group.y + p.relY - tabSize;
+                if (px < minX) minX = px;
+                if (py < minY) minY = py;
+                if (px + p.w > maxX) maxX = px + p.w;
+                if (py + p.h > maxY) maxY = py + p.h;
+            }
+
+            return {
+                minX,
+                minY,
+                maxX,
+                maxY,
+                width: maxX - minX,
+                height: maxY - minY,
+                centerX: (minX + maxX) / 2,
+                centerY: (minY + maxY) / 2
+            };
+        }
+
+        function scatterGroupsUnorganized() {
+            puzzleCompleted = false;
+
+            if (groups.some(g => g.pieces.length > 1)) {
+                buildGroups(false);
+                return;
+            }
+
+            const shuffled = [...groups];
+            for (let i = shuffled.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+            }
+
+            shuffled.forEach((group, index) => {
+                const p = group.pieces[0];
+                const slotRatio = (index + Math.random() * 0.9) / shuffled.length;
+                let px, py;
+
+                if (index % 3 === 0) {
+                    const onLeft = (index * 7 + 3) % 2 === 0;
+                    px = onLeft
+                        ? 8 + Math.random() * Math.max(20, boardX - p.w - 16)
+                        : boardX + boardW + 8 + Math.random() * Math.max(20, viewW - (boardX + boardW) - p.w - 16);
+                    py = 12 + slotRatio * Math.max(28, viewH - p.h - 24);
+                } else if (index % 3 === 1) {
+                    const onTop = (index * 5 + 1) % 2 === 0;
+                    px = 12 + slotRatio * Math.max(28, viewW - p.w - 24);
+                    py = onTop
+                        ? 8 + Math.random() * Math.max(16, boardY - p.h - 12)
+                        : boardY + boardH + 8 + Math.random() * Math.max(16, viewH - (boardY + boardH) - p.h - 12);
+                } else {
+                    px = 10 + Math.random() * Math.max(20, viewW - p.w - 20);
+                    py = 10 + Math.random() * Math.max(20, viewH - p.h - 20);
+                }
+
+                const clampedX = Math.max(6, Math.min(viewW - p.w - 6, px));
+                const clampedY = Math.max(6, Math.min(viewH - p.h - 6, py));
+
+                group.x = clampedX - p.relX + tabSize;
+                group.y = clampedY - p.relY + tabSize;
+                group.nx = group.x / viewW;
+                group.ny = group.y / viewH;
+                group.tilt = (Math.random() - 0.5) * 0.26;
+            });
+
+            groups = shuffled;
+            updateProgress();
+            drawScene();
+        }
+
+        function drawGroup(group, isDragging) {
+            const bounds = getGroupBounds(group);
+            ctx.save();
+            ctx.translate(bounds.centerX, bounds.centerY);
+
+            if (isDragging) {
+                ctx.scale(1.04, 1.04);
+                ctx.shadowColor = 'rgba(140, 74, 99, 0.35)';
+                ctx.shadowBlur = 16;
+                ctx.shadowOffsetY = 7;
+            } else if (group.pieces.length === 1) {
+                ctx.rotate(group.tilt);
+                ctx.shadowColor = 'rgba(74, 59, 66, 0.24)';
+                ctx.shadowBlur = 10;
+                ctx.shadowOffsetY = 4;
+            } else {
+                ctx.shadowColor = 'rgba(74, 59, 66, 0.28)';
+                ctx.shadowBlur = 12;
+                ctx.shadowOffsetY = 5;
+            }
+
+            for (const p of group.pieces) {
+                const drawX = (group.x + p.relX - tabSize) - bounds.centerX;
+                const drawY = (group.y + p.relY - tabSize) - bounds.centerY;
+                ctx.drawImage(p.canvas, drawX, drawY, p.w, p.h);
+            }
+
+            ctx.restore();
+        }
+
+        function drawScene() {
+            ctx.clearRect(0, 0, viewW, viewH);
+
+            ctx.save();
+            ctx.strokeStyle = 'rgba(140, 74, 99, 0.28)';
+            ctx.lineWidth = 1.5;
+            ctx.setLineDash([7, 7]);
+            ctx.strokeRect(boardX, boardY, boardW, boardH);
+            ctx.restore();
+
+            for (const g of groups) {
+                if (g !== activeGroup) {
+                    drawGroup(g, false);
+                }
+            }
+
+            if (activeGroup) {
+                drawGroup(activeGroup, true);
+            }
+        }
+
+        function getCanvasPoint(e) {
+            const rect = canvas.getBoundingClientRect();
+            return {
+                x: e.clientX - rect.left,
+                y: e.clientY - rect.top
+            };
+        }
+
+        function hitTestGroup(px, py) {
+            for (let i = groups.length - 1; i >= 0; i--) {
+                const g = groups[i];
+                for (let j = g.pieces.length - 1; j >= 0; j--) {
+                    const p = g.pieces[j];
+                    const x1 = g.x + p.relX - tabSize;
+                    const y1 = g.y + p.relY - tabSize;
+                    if (px >= x1 && px <= x1 + p.w && py >= y1 && py <= y1 + p.h) {
+                        return i;
+                    }
+                }
+            }
+            return -1;
+        }
+
+        canvas.addEventListener('pointerdown', (e) => {
+            if (activeGroup) return;
+            const pt = getCanvasPoint(e);
+            const idx = hitTestGroup(pt.x, pt.y);
+            if (idx === -1) return;
+
+            e.preventDefault();
+            const [picked] = groups.splice(idx, 1);
+            picked.tilt = 0;
+            groups.push(picked);
+            activeGroup = picked;
+            activePointerId = e.pointerId;
+            canvas.setPointerCapture(e.pointerId);
+            canvas.classList.add('dragging');
+
+            pointerOffsetX = pt.x - activeGroup.x;
+            pointerOffsetY = pt.y - activeGroup.y;
+            drawScene();
+        });
+
+        canvas.addEventListener('pointermove', (e) => {
+            if (!activeGroup || e.pointerId !== activePointerId) return;
+            e.preventDefault();
+            const pt = getCanvasPoint(e);
+
+            activeGroup.x = pt.x - pointerOffsetX;
+            activeGroup.y = pt.y - pointerOffsetY;
+            activeGroup.nx = activeGroup.x / viewW;
+            activeGroup.ny = activeGroup.y / viewH;
+
+            drawScene();
+        });
+
+        function tryMergeWithNeighbors(group) {
+            const snapDist = Math.min(cellW, cellH) * 0.48;
+            let mergedAny = false;
+
+            const neighborsOffset = [
+                [-1, 0],
+                [1, 0],
+                [0, -1],
+                [0, 1]
+            ];
+
+            let keepSearching = true;
+            while (keepSearching) {
+                keepSearching = false;
+
+                for (let i = groups.length - 1; i >= 0; i--) {
+                    const other = groups[i];
+                    if (other === group) continue;
+
+                    let matched = false;
+
+                    for (const pA of group.pieces) {
+                        for (const [dr, dc] of neighborsOffset) {
+                            const nr = pA.r + dr;
+                            const nc = pA.c + dc;
+                            const pB = other.pieces.find(item => item.r === nr && item.c === nc);
+                            if (!pB) continue;
+
+                            const expectedOtherX = group.x + (pB.relX - pA.relX);
+                            const expectedOtherY = group.y + (pB.relY - pA.relY);
+
+                            const dist = Math.hypot(other.x - expectedOtherX, other.y - expectedOtherY);
+                            if (dist <= snapDist) {
+                                matched = true;
+                                break;
+                            }
+                        }
+                        if (matched) break;
+                    }
+
+                    if (matched) {
+                        for (const pB of other.pieces) {
+                            group.pieces.push(pB);
+                        }
+                        groups.splice(i, 1);
+                        mergedAny = true;
+                        keepSearching = true;
+                        break;
+                    }
+                }
+            }
+
+            if (mergedAny) {
+                group.nx = group.x / viewW;
+                group.ny = group.y / viewH;
+                statusMsg.textContent = '¡Piezas unidas! Sigue agrupando o llévalas al marco.';
+            }
+
+            return mergedAny;
+        }
+
+        function snapGroupToBoardIfClose(group) {
+            const snapBoardDist = Math.min(cellW, cellH) * 0.45;
+            const distToBoard = Math.hypot(group.x - boardX, group.y - boardY);
+
+            if (distToBoard <= snapBoardDist) {
+                group.x = boardX;
+                group.y = boardY;
+                group.nx = group.x / viewW;
+                group.ny = group.y / viewH;
+                return true;
+            }
+            return false;
+        }
+
+        function isPieceInBoardSlot(group, piece) {
+            const actualX = group.x + piece.relX;
+            const actualY = group.y + piece.relY;
+            const expectedX = boardX + piece.relX;
+            const expectedY = boardY + piece.relY;
+            const tolerance = Math.min(cellW, cellH) * 0.25;
+            return Math.hypot(actualX - expectedX, actualY - expectedY) <= tolerance;
+        }
+
+        function areAllPiecesInBoardSlots() {
+            const totalPieces = COLS * ROWS;
+            let placedCount = 0;
+
+            for (const g of groups) {
+                for (const p of g.pieces) {
+                    if (isPieceInBoardSlot(g, p)) {
+                        placedCount++;
+                    }
+                }
+            }
+            return placedCount === totalPieces;
+        }
+
+        function finishDrag(e) {
+            if (!activeGroup || e.pointerId !== activePointerId) return;
+            e.preventDefault();
+
+            const group = activeGroup;
+            activeGroup = null;
+            activePointerId = null;
+            canvas.classList.remove('dragging');
+
+            const merged = tryMergeWithNeighbors(group);
+            const snappedToBoard = snapGroupToBoardIfClose(group);
+
+            if (snappedToBoard) {
+                statusMsg.textContent = '¡Colocado en su sitio del puzle!';
+            } else if (!merged && !puzzleCompleted) {
+                statusMsg.textContent = 'Sigue probando por la mesa.';
+            }
+
+            updateProgress();
+            drawScene();
+        }
+
+        canvas.addEventListener('pointerup', finishDrag);
+        canvas.addEventListener('pointercancel', finishDrag);
+
+        function updateProgress() {
+            const totalPieces = COLS * ROWS;
+            const totalGroups = groups.length;
+            const biggestGroup = groups.reduce((max, g) => Math.max(max, g.pieces.length), 0);
+
+            progressText.textContent = `Bloques en mesa: ${totalGroups} · Mayor unión: ${biggestGroup} / ${totalPieces}`;
+
+            const allJoined = totalGroups === 1 && groups[0] && groups[0].pieces.length === totalPieces;
+            const allPlaced = areAllPiecesInBoardSlots();
+
+            if (allJoined || allPlaced) {
+                if (!puzzleCompleted) {
+                    puzzleCompleted = true;
+                    victoryMessage.textContent = MENSAJE_COMPLETADO;
+                    victoryBanner.classList.add('show');
+                    statusMsg.textContent = MENSAJE_COMPLETADO;
+                    victoryBanner.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                }
+            } else {
+                puzzleCompleted = false;
+                victoryBanner.classList.remove('show');
+            }
+        }
+
+        function loadPuzzleImage(url) {
+            statusMsg.textContent = 'Cargando imagen...';
+            puzzleCompleted = false;
+            const tempImg = new Image();
+            tempImg.crossOrigin = 'anonymous';
+
+            tempImg.onload = () => {
+                sourceImg = tempImg;
+                generateEdges();
+                groups = [];
+                victoryBanner.classList.remove('show');
+                computeLayoutMetrics();
+                buildGroups(false);
+                drawScene();
+                statusMsg.textContent = 'Une piezas vecinas en cualquier parte de la mesa y arrastra el bloque entero.';
+            };
+
+            tempImg.onerror = () => {
+                statusMsg.textContent = 'No se pudo cargar la imagen. Revisa la URL en el código.';
+            };
+
+            tempImg.src = url;
+        }
+
+        scatterBtn.addEventListener('click', () => {
+            if (groups.length) scatterGroupsUnorganized();
+        });
+
+        window.addEventListener('resize', () => {
+            if (!groups.length) return;
+            computeLayoutMetrics();
+            buildGroups(true);
+            drawScene();
+        });
+
+        loadPuzzleImage(URL_IMAGEN_PUZLE);
+    </script>
+</body>
+</html>
