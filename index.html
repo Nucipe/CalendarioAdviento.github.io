@@ -66,8 +66,8 @@
         /* Cuadrícula de las 24 casillas */
         .calendar-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
-            gap: 18px;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
             max-width: 900px;
             width: 100%;
             perspective: 1200px;
@@ -128,7 +128,7 @@
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 1.9rem;
+            font-size: clamp(1.35rem, 5vw, 1.9rem);
             font-weight: 800;
             color: #8c4a63;
             transform-origin: left center;
