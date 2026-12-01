@@ -22,7 +22,7 @@
             display: flex;
             flex-direction: column;
             align-items: center;
-            padding: 26px 18px 60px;
+            padding: 20px 14px 50px;
             background-image: linear-gradient(rgba(255, 248, 250, 0.25), rgba(255, 248, 250, 0.25)), url('https://i.imgur.com/8JcTmpY.png');
             background-size: cover;
             background-position: center;
@@ -36,7 +36,7 @@
             max-width: 1120px;
             display: flex;
             justify-content: flex-start;
-            margin-bottom: 14px;
+            margin-bottom: 12px;
             z-index: 20;
         }
 
@@ -65,11 +65,11 @@
 
         header {
             text-align: center;
-            margin-bottom: 20px;
+            margin-bottom: 16px;
             background: rgba(255, 255, 255, 0.72);
             backdrop-filter: blur(8px);
             -webkit-backdrop-filter: blur(8px);
-            padding: 20px 36px;
+            padding: 16px 28px;
             border-radius: 28px;
             box-shadow: 0 8px 32px rgba(180, 130, 150, 0.15);
             border: 1px solid rgba(255, 255, 255, 0.8);
@@ -80,17 +80,17 @@
 
         h1 {
             font-family: 'Great Vibes', cursive;
-            font-size: clamp(2.8rem, 6vw, 4.2rem);
+            font-size: clamp(2.6rem, 6vw, 4.2rem);
             font-weight: 400;
             color: #8c4a63;
             line-height: 1.1;
-            margin-bottom: 6px;
+            margin-bottom: 4px;
             text-shadow: 1px 1px 2px rgba(255, 255, 255, 0.8);
         }
 
         .subtitle {
             font-family: 'Nunito', sans-serif;
-            font-size: clamp(0.95rem, 2.5vw, 1.15rem);
+            font-size: clamp(0.9rem, 2.5vw, 1.15rem);
             font-weight: 600;
             color: #6d535e;
             letter-spacing: 0.3px;
@@ -102,17 +102,17 @@
             background: rgba(255, 255, 255, 0.72);
             backdrop-filter: blur(8px);
             -webkit-backdrop-filter: blur(8px);
-            padding: 14px 22px;
+            padding: 12px 18px;
             border-radius: 24px;
             box-shadow: 0 8px 32px rgba(180, 130, 150, 0.15);
             border: 1px solid rgba(255, 255, 255, 0.8);
-            margin-bottom: 20px;
+            margin-bottom: 16px;
             display: flex;
             flex-wrap: wrap;
             justify-content: space-between;
             align-items: center;
-            gap: 12px;
-            font-size: 0.92rem;
+            gap: 10px;
+            font-size: 0.88rem;
             font-weight: 700;
             color: #6d535e;
             z-index: 10;
@@ -124,13 +124,13 @@
         }
 
         .btn {
-            padding: 10px 18px;
+            padding: 10px 16px;
             border-radius: 16px;
             border: 1.5px solid rgba(176, 112, 137, 0.45);
             background: rgba(255, 255, 255, 0.78);
             color: #8c4a63;
             font-family: 'Nunito', sans-serif;
-            font-size: 0.9rem;
+            font-size: 0.88rem;
             font-weight: 700;
             cursor: pointer;
             transition: transform 0.18s ease, background 0.2s ease;
@@ -148,7 +148,7 @@
             backdrop-filter: blur(8px);
             -webkit-backdrop-filter: blur(8px);
             border-radius: 28px;
-            padding: 20px;
+            padding: 14px;
             border: 1px solid rgba(255, 255, 255, 0.8);
             box-shadow: 0 8px 32px rgba(180, 130, 150, 0.15);
             z-index: 5;
@@ -167,9 +167,16 @@
         }
 
         @media (max-width: 640px) {
+            .table-card {
+                padding: 10px;
+                border-radius: 22px;
+            }
+
             .table-surface {
-                aspect-ratio: 3 / 4;
-                min-height: 580px;
+                aspect-ratio: auto;
+                height: 74vh;
+                min-height: 520px;
+                max-height: 760px;
             }
         }
 
@@ -233,7 +240,7 @@
     </header>
 
     <section class="controls-bar">
-        <span id="progressText">Bloques en mesa: 48 · Mayor unión: 1 / 48</span>
+        <span id="progressText">Bloques en mesa: 30 · Mayor unión: 1 / 30</span>
         <span id="statusMsg" class="status-msg">Une piezas vecinas en cualquier parte de la mesa y arrastra el bloque entero.</span>
         <button type="button" id="scatterBtn" class="btn">Esparcir piezas</button>
     </section>
@@ -256,9 +263,10 @@
         const URL_IMAGEN_PUZLE = 'https://i.imgur.com/Tj1F4L6.jpeg';
         const MENSAJE_COMPLETADO = 'te suena la foto? es de hace 2 navidades y aun asi parece que fue ayer. Nos vemos mañana con otro jueguito';
 
-        // 8 columnas x 6 filas = 48 piezas más grandes y cómodas
-        const COLS = 8;
-        const ROWS = 6;
+        // En móvil usamos 6x5 (30 piezas) para que cada pieza sea grande y fácil de tocar; en escritorio 8x6 (48 piezas)
+        const IS_MOBILE = window.matchMedia('(max-width: 640px)').matches;
+        const COLS = IS_MOBILE ? 6 : 8;
+        const ROWS = IS_MOBILE ? 5 : 6;
 
         const scatterBtn = document.getElementById('scatterBtn');
         const progressText = document.getElementById('progressText');
@@ -402,8 +410,9 @@
             canvas.height = viewH * dpr;
             ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-            const maxBoardW = viewW * 0.56;
-            const maxBoardH = viewH * 0.58;
+            const isNarrow = viewW <= 640;
+            const maxBoardW = isNarrow ? viewW * 0.84 : viewW * 0.62;
+            const maxBoardH = isNarrow ? viewH * 0.44 : viewH * 0.62;
             const targetAspect = COLS / ROWS;
 
             if (maxBoardW / maxBoardH > targetAspect) {
@@ -415,7 +424,7 @@
             }
 
             boardX = (viewW - boardW) / 2;
-            boardY = (viewH - boardH) / 2;
+            boardY = isNarrow ? Math.max(24, (viewH - boardH) * 0.36) : (viewH - boardH) / 2;
 
             cellW = boardW / COLS;
             cellH = boardH / ROWS;
@@ -575,7 +584,17 @@
                 const slotRatio = (index + Math.random() * 0.9) / shuffled.length;
                 let px, py;
 
-                if (index % 3 === 0) {
+                if (viewW <= 640) {
+                    const topBandH = Math.max(24, boardY - p.h - 10);
+                    const bottomBandY = boardY + boardH + 8;
+                    const bottomBandH = Math.max(24, viewH - bottomBandY - p.h - 10);
+                    const placeBottom = index % 2 === 1;
+
+                    px = 8 + slotRatio * Math.max(16, viewW - p.w - 16);
+                    py = placeBottom
+                        ? bottomBandY + Math.random() * bottomBandH
+                        : 8 + Math.random() * topBandH;
+                } else if (index % 3 === 0) {
                     const onLeft = (index * 7 + 3) % 2 === 0;
                     px = onLeft
                         ? 8 + Math.random() * Math.max(20, boardX - p.w - 16)
@@ -599,7 +618,7 @@
                 group.y = clampedY - p.relY + tabSize;
                 group.nx = group.x / viewW;
                 group.ny = group.y / viewH;
-                group.tilt = (Math.random() - 0.5) * 0.26;
+                group.tilt = (Math.random() - 0.5) * 0.24;
             });
 
             groups = shuffled;
@@ -667,13 +686,14 @@
         }
 
         function hitTestGroup(px, py) {
+            const touchPad = viewW <= 640 ? 8 : 0;
             for (let i = groups.length - 1; i >= 0; i--) {
                 const g = groups[i];
                 for (let j = g.pieces.length - 1; j >= 0; j--) {
                     const p = g.pieces[j];
-                    const x1 = g.x + p.relX - tabSize;
-                    const y1 = g.y + p.relY - tabSize;
-                    if (px >= x1 && px <= x1 + p.w && py >= y1 && py <= y1 + p.h) {
+                    const x1 = g.x + p.relX - tabSize - touchPad;
+                    const y1 = g.y + p.relY - tabSize - touchPad;
+                    if (px >= x1 && px <= x1 + p.w + touchPad * 2 && py >= y1 && py <= y1 + p.h + touchPad * 2) {
                         return i;
                     }
                 }
@@ -715,7 +735,7 @@
         });
 
         function tryMergeWithNeighbors(group) {
-            const snapDist = Math.min(cellW, cellH) * 0.48;
+            const snapDist = Math.min(cellW, cellH) * 0.52;
             let mergedAny = false;
 
             const neighborsOffset = [
@@ -776,7 +796,7 @@
         }
 
         function snapGroupToBoardIfClose(group) {
-            const snapBoardDist = Math.min(cellW, cellH) * 0.45;
+            const snapBoardDist = Math.min(cellW, cellH) * 0.48;
             const distToBoard = Math.hypot(group.x - boardX, group.y - boardY);
 
             if (distToBoard <= snapBoardDist) {
