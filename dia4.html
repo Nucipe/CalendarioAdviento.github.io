@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Día 4 · Calendario de Adviento</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        *, *::before, *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Nunito', sans-serif;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 26px 18px 60px;
+            background-image: linear-gradient(rgba(255, 248, 250, 0.25), rgba(255, 248, 250, 0.25)), url('https://i.imgur.com/8JcTmpY.png');
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            color: #4a3b42;
+            overflow-x: hidden;
+        }
+
+        .top-bar {
+            width: 100%;
+            max-width: 1120px;
+            display: flex;
+            justify-content: flex-start;
+            margin-bottom: 14px;
+            z-index: 20;
+        }
+
+        .back-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            text-decoration: none;
+            color: #8c4a63;
+            background: rgba(255, 255, 255, 0.72);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            padding: 10px 18px;
+            border-radius: 50px;
+            font-weight: 700;
+            font-size: 0.92rem;
+            border: 1px solid rgba(255, 255, 255, 0.8);
+            box-shadow: 0 8px 32px rgba(180, 130, 150, 0.15);
+            transition: transform 0.2s ease, background 0.2s ease;
+        }
+
+        .back-btn:hover {
+            transform: translateY(-2px);
+            background: rgba(255, 255, 255, 0.88);
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 20px;
+            background: rgba(255, 255, 255, 0.72);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            padding: 20px 36px;
+            border-radius: 28px;
+            box-shadow: 0 8px 32px rgba(180, 130, 150, 0.15);
+            border: 1px solid rgba(255, 255, 255, 0.8);
+            max-width: 650px;
+            width: 100%;
+            z-index: 10;
+        }
+
+        h1 {
+            font-family: 'Great Vibes', cursive;
+            font-size: clamp(2.8rem, 6vw, 4.2rem);
+            font-weight: 400;
+            color: #8c4a63;
+            line-height: 1.1;
+            margin-bottom: 6px;
+            text-shadow: 1px 1px 2px rgba(255, 255, 255, 0.8);
+        }
+
+        .subtitle {
+            font-family: 'Nunito', sans-serif;
+            font-size: clamp(0.95rem, 2.5vw, 1.15rem);
+            font-weight: 600;
+            color: #6d535e;
+            letter-spacing: 0.3px;
+        }
+
+        .controls-bar {
+            width: 100%;
+            max-width: 1120px;
+            background: rgba(255, 255, 255, 0.72);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            padding: 14px 22px;
+            border-radius: 24px;
+            box-shadow: 0 8px 32px rgba(180, 130, 150, 0.15);
+            border: 1px solid rgba(255, 255, 255, 0.8);
+            margin-bottom: 20px;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            font-size: 0.92rem;
+            font-weight: 700;
+            color: #6d535e;
+            z-index: 10;
+        }
+
+        .stats-group {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            flex-wrap: wrap;
+        }
+
+        .stat-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: rgba(255, 255, 255, 0.78);
+            border: 1.5px solid rgba(176, 112, 137, 0.35);
+            border-radius: 14px;
+            padding: 6px 12px;
+            color: #4a3b42;
+            font-weight: 800;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .heart-icon {
+            color: #20cbd9;
+            font-size: 1.1rem;
+            text-shadow: 0 1px 2px rgba(21, 81, 91, 0.35);
+        }
+
+        .status-msg {
+            color: #8c4a63;
+            font-weight: 700;
+            text-align: center;
+        }
+
+        .status-msg.good {
+            color: #2c7a67;
+        }
+
+        .status-msg.bad {
+            color: #b44363;
+        }
+
+        .actions-group {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn {
+            padding: 9px 15px;
+            border-radius: 16px;
+            border: 1.5px solid rgba(176, 112, 137, 0.45);
+            background: rgba(255, 255, 255, 0.78);
+            color: #8c4a63;
+            font-family: 'Nunito', sans-serif;
+            font-size: 0.88rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: transform 0.18s ease, background 0.2s ease, border-color 0.2s ease;
+        }
+
+        .btn:hover {
+            background: rgba(255, 255, 255, 0.94);
+            transform: translateY(-2px);
+        }
+
+        .btn:active {
+            transform: translateY(1px);
+        }
+
+        .btn-zoom {
+            min-width: 38px;
+            padding: 9px 12px;
+        }
+
+        #zoomLabel {
+            font-size: 0.86rem;
+            font-weight: 800;
+            color: #6d535e;
+            min-width: 44px;
+            text-align: center;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .workspace-card {
+            width: 100%;
+            max-width: 1120px;
+            background: rgba(255, 255, 255, 0.72);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            border-radius: 28px;
+            padding: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.8);
+            box-shadow: 0 8px 32px rgba(180, 130, 150, 0.15);
+            z-index: 5;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .scene-shell {
+            position: relative;
+            width: 100%;
+            border-radius: 20px;
+            overflow: hidden;
+            background: rgba(255, 252, 253, 0.92);
+            border: 2px dashed rgba(176, 112, 137, 0.55);
+            box-shadow: inset 0 0 24px rgba(140, 74, 99, 0.1);
+            touch-action: none;
+            cursor: grab;
+            user-select: none;
+        }
+
+        .scene-shell.dragging {
+            cursor: grabbing;
+        }
+
+        #scene {
+            display: block;
+            width: 100%;
+            height: auto;
+            transform-origin: top left;
+            pointer-events: none;
+        }
+
+        .helper-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            font-size: 0.86rem;
+            font-weight: 600;
+            color: #6d535e;
+            padding: 0 4px;
+        }
+
+        .helper-row strong {
+            color: #8c4a63;
+        }
+
+        .victory-banner {
+            display: none;
+            margin-top: 22px;
+            max-width: 680px;
+            width: 100%;
+            text-align: center;
+            background: rgba(255, 255, 255, 0.86);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border-radius: 28px;
+            padding: 26px 30px;
+            border: 1px solid rgba(255, 255, 255, 0.92);
+            box-shadow: 0 8px 32px rgba(180, 130, 150, 0.22);
+            z-index: 15;
+        }
+
+        .victory-banner.show {
+            display: block;
+        }
+
+        .victory-banner h2 {
+            font-family: 'Great Vibes', cursive;
+            font-size: 2.8rem;
+            font-weight: 400;
+            color: #8c4a63;
+            margin-bottom: 8px;
+        }
+
+        .victory-banner p {
+            font-size: 1.02rem;
+            font-weight: 700;
+            color: #6d535e;
+            line-height: 1.5;
+            margin-bottom: 16px;
+        }
+
+        @media (max-width: 650px) {
+            body {
+                padding: 18px 12px 48px;
+            }
+            header {
+                padding: 16px 20px;
+            }
+            .controls-bar {
+                justify-content: center;
+                text-align: center;
+            }
+            .workspace-card {
+                padding: 14px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="top-bar">
+        <a href="index.html" class="back-btn">← Volver al calendario</a>
+    </div>
+
+    <header>
+        <h1>Día 4</h1>
+        <p class="subtitle">Diciembre a tu lado, 24 días haciéndote sonreír</p>
+    </header>
+
+    <section class="controls-bar">
+        <div class="stats-group">
+            <span class="stat-pill">⏱️ <strong id="timer">01:30</strong></span>
+            <span class="stat-pill"><span class="heart-icon">♥</span> <strong id="counter">0 / 1</strong></span>
+        </div>
+
+        <span id="feedback" class="status-msg" aria-live="polite">Encuentra el corazón cian escondido en el mercado navideño.</span>
+
+        <div class="actions-group">
+            <button type="button" id="zoomOut" class="btn btn-zoom" aria-label="Alejar">−</button>
+            <span id="zoomLabel">100%</span>
+            <button type="button" id="zoomIn" class="btn btn-zoom" aria-label="Acercar">+</button>
+            <button type="button" id="resetView" class="btn" title="Centrar imagen">Centrar</button>
+            <button type="button" id="restart" class="btn" title="Volver a empezar">Reiniciar</button>
+        </div>
+    </section>
+
+    <main class="workspace-card">
+        <div class="scene-shell" id="viewport">
+            <img id="scene" alt="Ilustración de un mercado navideño lleno de personas y puestos" draggable="false">
+        </div>
+        <div class="helper-row">
+            <span>💡 Puedes ampliar la imagen y arrastrarla para explorarla.</span>
+            <span><strong>Objetivo:</strong> encontrar 1 corazón cian antes de que termine el tiempo.</span>
+        </div>
+    </main>
+
+    <section class="victory-banner" id="victoryBanner">
+        <h2>¡lo has encontrado!!</h2>
+        <p id="victoryMessage">¡Buen ojo! Has encontrado el corazón cian escondido en el mercado navideño. Que sigas sonriendo así todo diciembre.</p>
+        <button type="button" id="playAgain" class="btn">Jugar otra vez</button>
+    </section>
+
+    <script>
+        // ==========================================
+        // CONFIGURACIÓN DEL DÍA 4 (EDITA TU MENSAJE AQUÍ)
+        // ==========================================
+        const MENSAJE_COMPLETADO = 'al final quien busca acaba encontrando, aunque a veces es mejor no buscar, yo no busqué y encontré al mejor. Vuelve mañana';
+        const imageData = 'https://i.imgur.com/JfBdxu7.png';
+        const TARGET = { x: 0.173116, y: 0.364670 };
+
+        const scene = document.getElementById('scene');
+        const viewport = document.getElementById('viewport');
+        const timerEl = document.getElementById('timer');
+        const counterEl = document.getElementById('counter');
+        const feedback = document.getElementById('feedback');
+        const zoomLabel = document.getElementById('zoomLabel');
+        const victoryBanner = document.getElementById('victoryBanner');
+        const victoryMessage = document.getElementById('victoryMessage');
+
+        scene.src = imageData;
+        victoryMessage.textContent = MENSAJE_COMPLETADO;
+
+        let zoom = 1, panX = 0, panY = 0, seconds = 90, found = false, interval = null;
+        let pointerStart = null, moved = false;
+
+        function applyView() {
+            scene.style.transform = `translate(${panX}px, ${panY}px) scale(${zoom})`;
+            zoomLabel.textContent = Math.round(zoom * 100) + '%';
+        }
+
+        function setZoom(next) {
+            const old = zoom;
+            zoom = Math.max(1, Math.min(3.2, next));
+            if (old !== zoom) {
+                const rect = viewport.getBoundingClientRect();
+                const cx = rect.width / 2, cy = rect.height / 2;
+                panX = cx - (cx - panX) * (zoom / old);
+                panY = cy - (cy - panY) * (zoom / old);
+            }
+            applyView();
+        }
+
+        function resetView() {
+            zoom = 1;
+            panX = 0;
+            panY = 0;
+            applyView();
+        }
+
+        function formatTime(s) {
+            return String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0');
+        }
+
+        function startTimer() {
+            clearInterval(interval);
+            interval = setInterval(() => {
+                if (found) return;
+                seconds--;
+                timerEl.textContent = formatTime(seconds);
+                if (seconds <= 0) {
+                    clearInterval(interval);
+                    feedback.textContent = '¡Se acabó el tiempo! Pulsa reiniciar para volver a intentarlo.';
+                    feedback.className = 'status-msg bad';
+                }
+            }, 1000);
+        }
+
+        function restart() {
+            found = false;
+            seconds = 90;
+            timerEl.textContent = '01:30';
+            counterEl.textContent = '0 / 1';
+            feedback.textContent = 'Encuentra el corazón cian escondido en el mercado navideño.';
+            feedback.className = 'status-msg';
+            victoryBanner.classList.remove('show');
+            resetView();
+            startTimer();
+        }
+
+        document.getElementById('zoomIn').addEventListener('click', () => setZoom(zoom + 0.25));
+        document.getElementById('zoomOut').addEventListener('click', () => setZoom(zoom - 0.25));
+        document.getElementById('resetView').addEventListener('click', resetView);
+        document.getElementById('restart').addEventListener('click', restart);
+        document.getElementById('playAgain').addEventListener('click', restart);
+
+        viewport.addEventListener('pointerdown', e => {
+            if (found) return;
+            pointerStart = { x: e.clientX, y: e.clientY, panX, panY };
+            moved = false;
+            viewport.classList.add('dragging');
+            viewport.setPointerCapture(e.pointerId);
+        });
+
+        viewport.addEventListener('pointermove', e => {
+            if (!pointerStart) return;
+            const dx = e.clientX - pointerStart.x;
+            const dy = e.clientY - pointerStart.y;
+            if (Math.abs(dx) + Math.abs(dy) > 5) moved = true;
+            if (moved) {
+                panX = pointerStart.panX + dx;
+                panY = pointerStart.panY + dy;
+                applyView();
+            }
+        });
+
+        viewport.addEventListener('pointerup', e => {
+            viewport.classList.remove('dragging');
+            if (!pointerStart) return;
+            if (!moved && !found) {
+                const rect = scene.getBoundingClientRect();
+                const x = (e.clientX - rect.left) / rect.width;
+                const y = (e.clientY - rect.top) / rect.height;
+                const distance = Math.hypot((x - TARGET.x) * scene.naturalWidth, (y - TARGET.y) * scene.naturalHeight);
+                if (distance < Math.min(scene.naturalWidth, scene.naturalHeight) * 0.007) {
+                    found = true;
+                    counterEl.textContent = '1 / 1';
+                    feedback.textContent = 'al final quien busca acaba encontrando, aunque a veces es mejor no buscar, yo no busqué y encontré al mejor. Vuelve mañana';
+                    feedback.className = 'status-msg good';
+                    clearInterval(interval);
+                    victoryBanner.classList.add('show');
+                    victoryBanner.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                } else {
+                    feedback.textContent = '¡Por ahí no! Sigue buscando…';
+                    feedback.className = 'status-msg bad';
+                }
+            }
+            pointerStart = null;
+        });
+
+        viewport.addEventListener('pointercancel', () => {
+            viewport.classList.remove('dragging');
+            pointerStart = null;
+        });
+
+        viewport.addEventListener('wheel', e => {
+            e.preventDefault();
+            setZoom(zoom + (e.deltaY < 0 ? 0.12 : -0.12));
+        }, { passive: false });
+
+        scene.addEventListener('load', () => {
+            applyView();
+        });
+
+        startTimer();
+    </script>
+</body>
+</html>
