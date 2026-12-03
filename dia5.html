@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Wordle · Calendario de Adviento</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Nunito', sans-serif;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 26px 18px 60px;
+            background-image: linear-gradient(rgba(255, 248, 250, 0.28), rgba(255, 248, 250, 0.28)), url('fondo.jpg');
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            color: #4a3b42;
+            overflow-x: hidden;
+        }
+
+        .top-bar {
+            width: 100%;
+            max-width: 1040px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 14px;
+            z-index: 20;
+        }
+
+        .back-btn, .reset-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            text-decoration: none;
+            color: #8c4a63;
+            background: rgba(255, 255, 255, 0.72);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            padding: 10px 18px;
+            border-radius: 50px;
+            font-weight: 700;
+            font-size: 0.92rem;
+            border: 1px solid rgba(255, 255, 255, 0.8);
+            box-shadow: 0 8px 32px rgba(180, 130, 150, 0.15);
+            cursor: pointer;
+            font-family: 'Nunito', sans-serif;
+            transition: transform 0.2s ease, background 0.2s ease;
+        }
+
+        .back-btn:hover, .reset-btn:hover {
+            transform: translateY(-2px);
+            background: rgba(255, 255, 255, 0.88);
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 20px;
+            background: rgba(255, 255, 255, 0.72);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            padding: 18px 32px;
+            border-radius: 28px;
+            box-shadow: 0 8px 32px rgba(180, 130, 150, 0.15);
+            border: 1px solid rgba(255, 255, 255, 0.8);
+            max-width: 560px;
+            width: 100%;
+            z-index: 10;
+        }
+
+        h1 {
+            font-family: 'Great Vibes', cursive;
+            font-size: clamp(2.8rem, 6vw, 4rem);
+            font-weight: 400;
+            color: #8c4a63;
+            line-height: 1.1;
+            margin-bottom: 4px;
+            text-shadow: 1px 1px 2px rgba(255, 255, 255, 0.8);
+        }
+
+        .subtitle {
+            font-size: clamp(0.92rem, 2.3vw, 1.08rem);
+            font-weight: 600;
+            color: #6d535e;
+        }
+
+        .game-card {
+            width: 100%;
+            max-width: 680px;
+            background: rgba(255, 255, 255, 0.72);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            border-radius: 28px;
+            padding: 24px 20px 28px;
+            border: 1px solid rgba(255, 255, 255, 0.8);
+            box-shadow: 0 8px 32px rgba(180, 130, 150, 0.15);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 20px;
+            z-index: 5;
+        }
+
+        .status-bar {
+            width: 100%;
+            min-height: 44px;
+            padding: 10px 16px;
+            border-radius: 16px;
+            background: rgba(255, 248, 250, 0.68);
+            border: 1px solid rgba(176, 112, 137, 0.25);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            font-size: 0.94rem;
+            font-weight: 700;
+            color: #8c4a63;
+        }
+
+        .board {
+            display: grid;
+            grid-template-rows: repeat(6, 1fr);
+            gap: 8px;
+        }
+
+        .row {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 8px;
+        }
+
+        .tile {
+            width: 52px;
+            height: 52px;
+            border-radius: 14px;
+            border: 2px solid rgba(176, 112, 137, 0.42);
+            background: rgba(255, 255, 255, 0.82);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.45rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            color: #4a3b42;
+            user-select: none;
+            transition: transform 0.16s ease, background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+        }
+
+        .tile.filled {
+            border-color: #8c4a63;
+            transform: scale(1.03);
+        }
+
+        .tile.shake {
+            animation: shakeRow 0.35s ease;
+        }
+
+        @keyframes shakeRow {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-6px); }
+            75% { transform: translateX(6px); }
+        }
+
+        /* Estados de evaluación Wordle en paleta pastel/burdeos */
+        .tile.correct {
+            background: #8c4a63;
+            border-color: #8c4a63;
+            color: #fff8fa;
+        }
+
+        .tile.present {
+            background: #e6b89c;
+            border-color: #c99272;
+            color: #4a3b42;
+        }
+
+        .tile.absent {
+            background: rgba(186, 168, 176, 0.58);
+            border-color: rgba(155, 136, 145, 0.55);
+            color: #fff8fa;
+        }
+
+        .keyboard {
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 7px;
+            margin-top: 4px;
+        }
+
+        .key-row {
+            display: flex;
+            justify-content: center;
+            gap: 5px;
+            width: 100%;
+        }
+
+        .key {
+            min-width: 32px;
+            height: 44px;
+            padding: 0 9px;
+            border-radius: 12px;
+            border: 1.5px solid rgba(176, 112, 137, 0.4);
+            background: rgba(255, 255, 255, 0.84);
+            color: #4a3b42;
+            font-family: 'Nunito', sans-serif;
+            font-size: 0.92rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            cursor: pointer;
+            user-select: none;
+            transition: transform 0.14s ease, background-color 0.16s ease, color 0.16s ease;
+        }
+
+        .key:hover {
+            transform: translateY(-2px);
+            background: rgba(255, 238, 245, 0.96);
+            border-color: #8c4a63;
+            color: #8c4a63;
+        }
+
+        .key.wide {
+            min-width: 58px;
+            font-size: 0.8rem;
+            color: #8c4a63;
+        }
+
+        .key.correct {
+            background: #8c4a63;
+            border-color: #8c4a63;
+            color: #fff8fa;
+        }
+
+        .key.present {
+            background: #e6b89c;
+            border-color: #c99272;
+            color: #4a3b42;
+        }
+
+        .key.absent {
+            background: rgba(186, 168, 176, 0.58);
+            border-color: rgba(155, 136, 145, 0.55);
+            color: #fff8fa;
+        }
+
+        .result-banner {
+            display: none;
+            margin-top: 22px;
+            max-width: 680px;
+            width: 100%;
+            text-align: center;
+            background: rgba(255, 255, 255, 0.88);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border-radius: 28px;
+            padding: 24px 30px;
+            border: 1px solid rgba(255, 255, 255, 0.92);
+            box-shadow: 0 8px 32px rgba(180, 130, 150, 0.22);
+            z-index: 15;
+        }
+
+        .result-banner.show {
+            display: block;
+        }
+
+        .result-banner h2 {
+            font-family: 'Great Vibes', cursive;
+            font-size: 2.8rem;
+            font-weight: 400;
+            color: #8c4a63;
+            margin-bottom: 6px;
+        }
+
+        .result-banner p {
+            font-size: 1.02rem;
+            font-weight: 700;
+            color: #6d535e;
+        }
+
+        @media (max-width: 460px) {
+            .tile {
+                width: 46px;
+                height: 46px;
+                font-size: 1.3rem;
+            }
+            .key {
+                min-width: 26px;
+                height: 40px;
+                padding: 0 6px;
+                font-size: 0.84rem;
+            }
+            .key.wide {
+                min-width: 48px;
+                font-size: 0.74rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="top-bar">
+        <a href="index.html" class="back-btn">← Volver al calendario</a>
+        <button type="button" class="reset-btn" id="resetBtn">Reiniciar</button>
+    </div>
+
+    <header>
+        <h1>Wordle</h1>
+        <p class="subtitle">Adivina la palabra secreta de 5 letras en 6 intentos</p>
+    </header>
+
+    <main class="game-card">
+        <div class="status-bar" id="statusBar">
+            Escribe una palabra de 5 letras y pulsa Enter.
+        </div>
+
+        <section class="board" id="board" aria-label="Tablero de Wordle"></section>
+
+        <section class="keyboard" id="keyboard" aria-label="Teclado en pantalla"></section>
+    </main>
+
+    <section class="result-banner" id="resultBanner">
+        <h2 id="resultTitle">¡Lo lograste!</h2>
+        <p id="resultText">Has adivinado la palabra secreta.</p>
+    </section>
+
+    <script>
+        const PALABRA_SECRETA = 'PINGU';
+        const MAX_FILAS = 6;
+        const LONGITUD_PALABRA = PALABRA_SECRETA.length;
+
+        const FILAS_TECLADO = [
+            ['Q', 'W', 'E', 'R', 'T', 'Y', 'U', 'I', 'O', 'P'],
+            ['A', 'S', 'D', 'F', 'G', 'H', 'J', 'K', 'L', 'Ñ'],
+            ['ENTER', 'Z', 'X', 'C', 'V', 'B', 'N', 'M', 'BORRAR']
+        ];
+
+        const boardEl = document.getElementById('board');
+        const keyboardEl = document.getElementById('keyboard');
+        const statusBar = document.getElementById('statusBar');
+        const resetBtn = document.getElementById('resetBtn');
+        const resultBanner = document.getElementById('resultBanner');
+        const resultTitle = document.getElementById('resultTitle');
+        const resultText = document.getElementById('resultText');
+
+        let filaActual = 0;
+        let intentos = Array.from({ length: MAX_FILAS }, () => []);
+        let estadosFilas = Array.from({ length: MAX_FILAS }, () => Array(LONGITUD_PALABRA).fill(''));
+        let estadoTeclas = {}; // letra -> 'correct' | 'present' | 'absent'
+        let juegoTerminado = false;
+
+        function crearTablero() {
+            boardEl.innerHTML = '';
+            for (let r = 0; r < MAX_FILAS; r++) {
+                const row = document.createElement('div');
+                row.className = 'row';
+                row.dataset.row = String(r);
+
+                for (let c = 0; c < LONGITUD_PALABRA; c++) {
+                    const tile = document.createElement('div');
+                    tile.className = 'tile';
+                    tile.dataset.row = String(r);
+                    tile.dataset.col = String(c);
+                    row.appendChild(tile);
+                }
+                boardEl.appendChild(row);
+            }
+        }
+
+        function crearTeclado() {
+            keyboardEl.innerHTML = '';
+            FILAS_TECLADO.forEach(fila => {
+                const rowDiv = document.createElement('div');
+                rowDiv.className = 'key-row';
+
+                fila.forEach(tecla => {
+                    const btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.className = 'key';
+                    if (tecla === 'ENTER' || tecla === 'BORRAR') {
+                        btn.classList.add('wide');
+                    }
+                    btn.dataset.key = tecla;
+                    btn.textContent = tecla === 'BORRAR' ? '←' : tecla;
+                    btn.addEventListener('click', () => manejarTecla(tecla));
+                    rowDiv.appendChild(btn);
+                });
+
+                keyboardEl.appendChild(rowDiv);
+            });
+        }
+
+        function actualizarTablero() {
+            for (let r = 0; r < MAX_FILAS; r++) {
+                for (let c = 0; c < LONGITUD_PALABRA; c++) {
+                    const tile = boardEl.querySelector(`.tile[data-row="${r}"][data-col="${c}"]`);
+                    const letra = intentos[r][c] || '';
+                    tile.textContent = letra;
+
+                    tile.classList.remove('filled', 'correct', 'present', 'absent');
+                    if (letra) {
+                        tile.classList.add('filled');
+                    }
+                    if (estadosFilas[r][c]) {
+                        tile.classList.add(estadosFilas[r][c]);
+                    }
+                }
+            }
+
+            Object.entries(estadoTeclas).forEach(([letra, estado]) => {
+                const keyBtn = keyboardEl.querySelector(`.key[data-key="${letra}"]`);
+                if (!keyBtn) return;
+                keyBtn.classList.remove('correct', 'present', 'absent');
+                keyBtn.classList.add(estado);
+            });
+        }
+
+        function priorizarEstado(actual, nuevo) {
+            const orden = { '': 0, 'absent': 1, 'present': 2, 'correct': 3 };
+            return (orden[nuevo] || 0) > (orden[actual] || 0) ? nuevo : actual;
+        }
+
+        function evaluarIntento(guessArr) {
+            const secretArr = PALABRA_SECRETA.split('');
+            const resultado = Array(LONGITUD_PALABRA).fill('absent');
+            const restante = {};
+
+            // Primera pasada: aciertos exactos
+            for (let i = 0; i < LONGITUD_PALABRA; i++) {
+                if (guessArr[i] === secretArr[i]) {
+                    resultado[i] = 'correct';
+                } else {
+                    const ch = secretArr[i];
+                    restante[ch] = (restante[ch] || 0) + 1;
+                }
+            }
+
+            // Segunda pasada: letras presentes en otra posición
+            for (let i = 0; i < LONGITUD_PALABRA; i++) {
+                if (resultado[i] === 'correct') continue;
+                const ch = guessArr[i];
+                if (restante[ch] > 0) {
+                    resultado[i] = 'present';
+                    restante[ch]--;
+                }
+            }
+
+            estadosFilas[filaActual] = resultado;
+
+            for (let i = 0; i < LONGITUD_PALABRA; i++) {
+                const letra = guessArr[i];
+                estadoTeclas[letra] = priorizarEstado(estadoTeclas[letra] || '', resultado[i]);
+            }
+
+            actualizarTablero();
+
+            const ganado = resultado.every(st => st === 'correct');
+            if (ganado) {
+                juegoTerminado = true;
+                statusBar.textContent = `¡Has acertado la palabra en el intento ${filaActual + 1}/${MAX_FILAS}!`;
+                resultTitle.textContent = '¡Palabra acertada!';
+                resultText.textContent = `t'estimo mi pinguinito`;
+                resultBanner.classList.add('show');
+                resultBanner.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                return;
+            }
+
+            filaActual++;
+            if (filaActual >= MAX_FILAS) {
+                juegoTerminado = true;
+                statusBar.textContent = `Se acabaron los intentos. La palabra era ${PALABRA_SECRETA}.`;
+                resultTitle.textContent = 'Sin más intentos';
+                resultText.textContent = `La palabra secreta era "${PALABRA_SECRETA}". Puedes pulsar Reiniciar para intentarlo de nuevo.`;
+                resultBanner.classList.add('show');
+                resultBanner.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            } else {
+                statusBar.textContent = `Intento ${filaActual + 1} de ${MAX_FILAS}.`;
+            }
+        }
+
+        function sacudirFila(filaIdx) {
+            const row = boardEl.querySelector(`.row[data-row="${filaIdx}"]`);
+            if (!row) return;
+            row.classList.remove('shake');
+            void row.offsetWidth;
+            row.classList.add('shake');
+        }
+
+        function manejarTecla(tecla) {
+            if (juegoTerminado) return;
+
+            if (tecla === 'BORRAR') {
+                if (intentos[filaActual].length > 0) {
+                    intentos[filaActual].pop();
+                    actualizarTablero();
+                }
+                return;
+            }
+
+            if (tecla === 'ENTER') {
+                if (intentos[filaActual].length < LONGITUD_PALABRA) {
+                    statusBar.textContent = `Faltan letras: escribe ${LONGITUD_PALABRA} letras antes de enviar.`;
+                    sacudirFila(filaActual);
+                    return;
+                }
+                evaluarIntento([...intentos[filaActual]]);
+                return;
+            }
+
+            if (/^[A-ZÑ]$/.test(tecla) && intentos[filaActual].length < LONGITUD_PALABRA) {
+                intentos[filaActual].push(tecla);
+                actualizarTablero();
+            }
+        }
+
+        function reiniciarJuego() {
+            filaActual = 0;
+            intentos = Array.from({ length: MAX_FILAS }, () => []);
+            estadosFilas = Array.from({ length: MAX_FILAS }, () => Array(LONGITUD_PALABRA).fill(''));
+            estadoTeclas = {};
+            juegoTerminado = false;
+            resultBanner.classList.remove('show');
+            statusBar.textContent = 'Escribe una palabra de 5 letras y pulsa Enter.';
+            crearTeclado();
+            actualizarTablero();
+        }
+
+        window.addEventListener('keydown', (e) => {
+            if (juegoTerminado) return;
+            if (e.key === 'Backspace') {
+                e.preventDefault();
+                manejarTecla('BORRAR');
+                return;
+            }
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                manejarTecla('ENTER');
+                return;
+            }
+            const upper = e.key.toUpperCase();
+            if (/^[A-ZÑ]$/.test(upper)) {
+                manejarTecla(upper);
+            }
+        });
+
+        resetBtn.addEventListener('click', reiniciarJuego);
+
+        crearTablero();
+        crearTeclado();
+        actualizarTablero();
+    </script>
+</body>
+</html>
