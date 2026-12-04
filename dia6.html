@@ -1,0 +1,778 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Día 6 · Calendario de Adviento</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Nunito', sans-serif;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 26px 18px 64px;
+            background-image: linear-gradient(rgba(255, 248, 250, 0.28), rgba(255, 248, 250, 0.28)), url('https://i.imgur.com/8JcTmpY.png');
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            color: #4a3b42;
+            overflow-x: hidden;
+        }
+
+        .top-bar {
+            width: 100%;
+            max-width: 1040px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 14px;
+            z-index: 20;
+        }
+
+        .back-btn, .action-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            text-decoration: none;
+            color: #8c4a63;
+            background: rgba(255, 255, 255, 0.72);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            padding: 10px 18px;
+            border-radius: 50px;
+            font-weight: 700;
+            font-size: 0.92rem;
+            border: 1px solid rgba(255, 255, 255, 0.8);
+            box-shadow: 0 8px 32px rgba(180, 130, 150, 0.15);
+            cursor: pointer;
+            font-family: 'Nunito', sans-serif;
+            transition: transform 0.2s ease, background 0.2s ease;
+        }
+
+        .back-btn:hover, .action-btn:hover {
+            transform: translateY(-2px);
+            background: rgba(255, 255, 255, 0.88);
+        }
+
+        .action-btn.active {
+            background: #8c4a63;
+            color: #fff8fa;
+            border-color: #8c4a63;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 20px;
+            background: rgba(255, 255, 255, 0.72);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            padding: 18px 34px;
+            border-radius: 28px;
+            box-shadow: 0 8px 32px rgba(180, 130, 150, 0.15);
+            border: 1px solid rgba(255, 255, 255, 0.8);
+            max-width: 620px;
+            width: 100%;
+            z-index: 10;
+        }
+
+        h1 {
+            font-family: 'Great Vibes', cursive;
+            font-size: clamp(2.8rem, 6vw, 4.1rem);
+            font-weight: 400;
+            color: #8c4a63;
+            line-height: 1.1;
+            margin-bottom: 4px;
+            text-shadow: 1px 1px 2px rgba(255, 255, 255, 0.8);
+        }
+
+        .subtitle {
+            font-size: clamp(0.92rem, 2.3vw, 1.08rem);
+            font-weight: 600;
+            color: #6d535e;
+        }
+
+        .game-card {
+            width: 100%;
+            max-width: 820px;
+            background: rgba(255, 255, 255, 0.72);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            border-radius: 30px;
+            padding: 24px 22px 28px;
+            border: 1px solid rgba(255, 255, 255, 0.8);
+            box-shadow: 0 8px 32px rgba(180, 130, 150, 0.15);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 18px;
+            z-index: 5;
+        }
+
+        .hud-bar {
+            width: 100%;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            padding: 12px 18px;
+            border-radius: 20px;
+            background: rgba(255, 248, 250, 0.72);
+            border: 1px solid rgba(176, 112, 137, 0.25);
+            font-size: 0.92rem;
+            font-weight: 700;
+            color: #6d535e;
+        }
+
+        .status-text {
+            color: #8c4a63;
+            font-weight: 800;
+        }
+
+        .helper-tip {
+            font-size: 0.84rem;
+            font-weight: 600;
+            color: #6d535e;
+            text-align: center;
+        }
+
+        .board-wrap {
+            width: 100%;
+            display: flex;
+            justify-content: center;
+            overflow-x: auto;
+            padding: 4px 2px;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(10, 54px);
+            grid-template-rows: repeat(10, 54px);
+            gap: 4px;
+            padding: 14px;
+            border-radius: 26px;
+            background: rgba(255, 246, 250, 0.75);
+            border: 1.5px solid rgba(176, 112, 137, 0.35);
+            box-shadow: inset 0 0 22px rgba(140, 74, 99, 0.08), 0 8px 24px rgba(140, 74, 99, 0.1);
+        }
+
+        .cell {
+            width: 54px;
+            height: 54px;
+            border-radius: 12px;
+            border: 1.5px solid rgba(176, 112, 137, 0.38);
+            background: linear-gradient(155deg, rgba(255, 249, 252, 0.92), rgba(242, 224, 233, 0.88));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            user-select: none;
+            position: relative;
+            font-family: 'Nunito', sans-serif;
+            font-size: 1.15rem;
+            font-weight: 800;
+            color: #4a3b42;
+            box-shadow: 0 2px 6px rgba(140, 74, 99, 0.09);
+            transition: transform 0.14s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+            overflow: hidden;
+        }
+
+        .cell:hover:not(.revealed-safe):not(.bomb-hit) {
+            transform: translateY(-2px);
+            border-color: #8c4a63;
+            box-shadow: 0 5px 12px rgba(140, 74, 99, 0.2);
+        }
+
+        /* Casillas seguras ya descubiertas: muestran la imagen del mosaico y el número encima */
+        .cell.revealed-safe {
+            cursor: default;
+            background-image: url('https://i.imgur.com/8BjHPXO.png');
+            background-repeat: no-repeat;
+            background-size: 1000% 1000%;
+            border-color: rgba(255, 255, 255, 0.9);
+            box-shadow: inset 0 0 0 1px rgba(140, 74, 99, 0.18);
+        }
+
+        /* Badge legible para que el número siempre destaque sobre la imagen */
+        .num-badge {
+            position: relative;
+            z-index: 2;
+            min-width: 24px;
+            height: 24px;
+            padding: 0 5px;
+            border-radius: 999px;
+            background: rgba(255, 252, 254, 0.88);
+            box-shadow: 0 2px 6px rgba(74, 59, 66, 0.22);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1rem;
+            font-weight: 800;
+        }
+
+        /* Corazón puesto como marca (pista de acierto vs error) */
+        .cell.heart-valid {
+            background: linear-gradient(155deg, rgba(255, 236, 244, 0.96), rgba(248, 206, 226, 0.94));
+            border-color: #c95880;
+            box-shadow: 0 0 0 2px rgba(201, 88, 128, 0.22);
+        }
+
+        .cell.heart-wrong {
+            background: linear-gradient(155deg, rgba(255, 242, 236, 0.95), rgba(247, 214, 204, 0.92));
+            border-color: #b84a39;
+            box-shadow: inset 0 0 0 2px rgba(184, 74, 57, 0.35);
+        }
+
+        .wrong-cross {
+            position: absolute;
+            top: 4px;
+            right: 5px;
+            font-size: 0.72rem;
+            font-weight: 800;
+            color: #b84a39;
+            line-height: 1;
+        }
+
+        .cell.bomb-hit {
+            background: linear-gradient(155deg, rgba(255, 222, 230, 0.98), rgba(242, 188, 204, 0.95));
+            border-color: #b83b5e;
+        }
+
+        .n1 { color: #7c5878; }
+        .n2 { color: #477354; }
+        .n3 { color: #9e3f60; }
+        .n4 { color: #5c4e94; }
+        .n5 { color: #a84b3b; }
+        .n6 { color: #3f6e6e; }
+        .n7 { color: #4a3b42; }
+        .n8 { color: #8c4a63; }
+
+        /* Modal central con el ramo de flores al ganar */
+        .bouquet-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(74, 59, 66, 0.35);
+            backdrop-filter: blur(6px);
+            -webkit-backdrop-filter: blur(6px);
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            z-index: 50;
+        }
+
+        .bouquet-overlay.show {
+            display: flex;
+            animation: fadeIn 0.35s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .bouquet-modal {
+            max-width: 540px;
+            width: 100%;
+            text-align: center;
+            background: rgba(255, 250, 252, 0.94);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-radius: 30px;
+            padding: 28px 26px 30px;
+            border: 1.5px solid rgba(255, 255, 255, 0.95);
+            box-shadow: 0 18px 50px rgba(140, 74, 99, 0.28);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 14px;
+            animation: popUp 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        @keyframes popUp {
+            from { transform: scale(0.86); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+
+        .bouquet-svg {
+            width: 210px;
+            height: 210px;
+            filter: drop-shadow(0 8px 16px rgba(140, 74, 99, 0.16));
+        }
+
+        .bouquet-modal h2 {
+            font-family: 'Great Vibes', cursive;
+            font-size: 2.7rem;
+            font-weight: 400;
+            color: #8c4a63;
+            line-height: 1.05;
+        }
+
+        .bouquet-modal p {
+            font-size: 1.04rem;
+            font-weight: 700;
+            color: #6d535e;
+            line-height: 1.55;
+        }
+
+        .close-bouquet-btn {
+            margin-top: 4px;
+            padding: 10px 22px;
+            border-radius: 16px;
+            border: 1.5px solid rgba(140, 74, 99, 0.45);
+            background: rgba(255, 255, 255, 0.9);
+            color: #8c4a63;
+            font-family: 'Nunito', sans-serif;
+            font-size: 0.92rem;
+            font-weight: 800;
+            cursor: pointer;
+            transition: transform 0.16s ease, background 0.16s ease;
+        }
+
+        .close-bouquet-btn:hover {
+            transform: translateY(-2px);
+            background: #fff;
+        }
+
+        @media (max-width: 620px) {
+            .grid {
+                grid-template-columns: repeat(10, 34px);
+                grid-template-rows: repeat(10, 34px);
+                gap: 3px;
+                padding: 8px;
+                border-radius: 20px;
+            }
+            .cell {
+                width: 34px;
+                height: 34px;
+                font-size: 0.92rem;
+                border-radius: 8px;
+            }
+            .num-badge {
+                min-width: 20px;
+                height: 20px;
+                font-size: 0.84rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="top-bar">
+        <a href="index.html" class="back-btn">← Volver al calendario</a>
+        <div style="display: flex; gap: 8px;">
+            <button type="button" class="action-btn" id="heartModeBtn">Modo corazón: OFF</button>
+            <button type="button" class="action-btn" id="restartBtn">Reiniciar</button>
+        </div>
+    </div>
+
+    <header>
+        <h1>Día 6</h1>
+        <p class="subtitle">Descubre la imagen y localiza las bombas</p>
+    </header>
+
+    <main class="game-card">
+        <div class="hud-bar">
+            <span id="bombsCounter">Bombas: 14</span>
+            <span id="statusText" class="status-text">Haz clic para descubrir zonas seguras o marca bombas con corazones.</span>
+            <span id="heartsCounter">Corazones: 0 / 14</span>
+        </div>
+
+        <div class="board-wrap">
+            <div class="grid" id="grid" role="grid" aria-label="Tablero del buscaminas"></div>
+        </div>
+
+        <p class="helper-tip">
+            Clic izquierdo para descubrir · Clic derecho (o «Modo corazón») para poner o quitar un corazón de pista.
+        </p>
+    </main>
+
+    <!-- Ramo de flores central al ganar -->
+    <div class="bouquet-overlay" id="bouquetOverlay" role="dialog" aria-modal="true" aria-labelledby="bouquetTitle">
+        <div class="bouquet-modal">
+            <svg class="bouquet-svg" viewBox="0 0 220 220" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <path d="M110 112 L78 172" stroke="#5e8c61" stroke-width="5" stroke-linecap="round"/>
+                <path d="M110 112 L142 172" stroke="#5e8c61" stroke-width="5" stroke-linecap="round"/>
+                <path d="M110 112 L96 176" stroke="#4f7a52" stroke-width="5" stroke-linecap="round"/>
+                <path d="M110 112 L124 176" stroke="#4f7a52" stroke-width="5" stroke-linecap="round"/>
+                <path d="M110 112 L110 178" stroke="#6b9c6e" stroke-width="5" stroke-linecap="round"/>
+
+                <ellipse cx="66" cy="126" rx="18" ry="8" transform="rotate(-32 66 126)" fill="#78a87a"/>
+                <ellipse cx="154" cy="126" rx="18" ry="8" transform="rotate(32 154 126)" fill="#78a87a"/>
+                <ellipse cx="74" cy="102" rx="16" ry="7" transform="rotate(-45 74 102)" fill="#8bb98d"/>
+                <ellipse cx="146" cy="102" rx="16" ry="7" transform="rotate(45 146 102)" fill="#8bb98d"/>
+
+                <g transform="translate(68, 78)">
+                    <circle cx="0" cy="-14" r="11" fill="#f3a6be"/>
+                    <circle cx="13" cy="-4" r="11" fill="#f3a6be"/>
+                    <circle cx="8" cy="12" r="11" fill="#ee93b0"/>
+                    <circle cx="-8" cy="12" r="11" fill="#ee93b0"/>
+                    <circle cx="-13" cy="-4" r="11" fill="#f3a6be"/>
+                    <circle cx="0" cy="0" r="8" fill="#ffe28a"/>
+                </g>
+
+                <g transform="translate(152, 78)">
+                    <circle cx="0" cy="-14" r="11" fill="#cbb2e8"/>
+                    <circle cx="13" cy="-4" r="11" fill="#cbb2e8"/>
+                    <circle cx="8" cy="12" r="11" fill="#ba9edc"/>
+                    <circle cx="-8" cy="12" r="11" fill="#ba9edc"/>
+                    <circle cx="-13" cy="-4" r="11" fill="#cbb2e8"/>
+                    <circle cx="0" cy="0" r="8" fill="#fff0a8"/>
+                </g>
+
+                <g transform="translate(88, 46)">
+                    <circle cx="0" cy="-12" r="10" fill="#f5b092"/>
+                    <circle cx="11" cy="-3" r="10" fill="#f5b092"/>
+                    <circle cx="7" cy="10" r="10" fill="#eb9d7c"/>
+                    <circle cx="-7" cy="10" r="10" fill="#eb9d7c"/>
+                    <circle cx="-11" cy="-3" r="10" fill="#f5b092"/>
+                    <circle cx="0" cy="0" r="7" fill="#fff6c7"/>
+                </g>
+
+                <g transform="translate(132, 46)">
+                    <circle cx="0" cy="-12" r="10" fill="#a8d5f2"/>
+                    <circle cx="11" cy="-3" r="10" fill="#a8d5f2"/>
+                    <circle cx="7" cy="10" r="10" fill="#92c6e8"/>
+                    <circle cx="-7" cy="10" r="10" fill="#92c6e8"/>
+                    <circle cx="-11" cy="-3" r="10" fill="#a8d5f2"/>
+                    <circle cx="0" cy="0" r="7" fill="#ffe699"/>
+                </g>
+
+                <g transform="translate(110, 84)">
+                    <circle cx="0" cy="-15" r="12" fill="#e27a9d"/>
+                    <circle cx="14" cy="-5" r="12" fill="#e27a9d"/>
+                    <circle cx="9" cy="13" r="12" fill="#d46489"/>
+                    <circle cx="-9" cy="13" r="12" fill="#d46489"/>
+                    <circle cx="-14" cy="-5" r="12" fill="#e27a9d"/>
+                    <circle cx="0" cy="0" r="9" fill="#ffe48f"/>
+                </g>
+
+                <path d="M72 132 L148 132 L128 188 L92 188 Z" fill="#fff3e6" stroke="#d9a7b8" stroke-width="2.5" stroke-linejoin="round"/>
+                <path d="M84 148 Q110 160 136 148" stroke="#c76d8b" stroke-width="4" stroke-linecap="round"/>
+                <circle cx="110" cy="153" r="7" fill="#c76d8b"/>
+                <path d="M110 153 L95 170" stroke="#c76d8b" stroke-width="3.5" stroke-linecap="round"/>
+                <path d="M110 153 L125 170" stroke="#c76d8b" stroke-width="3.5" stroke-linecap="round"/>
+            </svg>
+
+            <h2 id="bouquetTitle">¡Campo florecido!</h2>
+            <p id="bouquetMessage">
+                en el amor siempre hay problemas, hay que aprender a detectarlos y solucionarlos de la mejor manera. Ahora ya sabemos hacerlo mejor.
+            </p>
+            <button type="button" class="close-bouquet-btn" id="closeBouquetBtn">Hasta mañana</button>
+        </div>
+    </div>
+
+    <script>
+        const ROWS = 10;
+        const COLS = 10;
+        const BOMB_COUNT = 14;
+
+        const gridEl = document.getElementById('grid');
+        const bombsCounter = document.getElementById('bombsCounter');
+        const heartsCounter = document.getElementById('heartsCounter');
+        const statusText = document.getElementById('statusText');
+        const heartModeBtn = document.getElementById('heartModeBtn');
+        const restartBtn = document.getElementById('restartBtn');
+        const bouquetOverlay = document.getElementById('bouquetOverlay');
+        const closeBouquetBtn = document.getElementById('closeBouquetBtn');
+
+        let board = [];
+        let firstClickDone = false;
+        let gameOver = false;
+        let won = false;
+        let heartMode = false;
+
+        const HEART_SVG = `
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M12 20.5C12 20.5 3.5 14.9 3.5 8.9C3.5 6.1 5.7 4 8.3 4C10 4 11.4 4.9 12 6.2C12.6 4.9 14 4 15.7 4C18.3 4 20.5 6.1 20.5 8.9C20.5 14.9 12 20.5 12 20.5Z" fill="#e26d93" stroke="#b3466b" stroke-width="1.4"/>
+            </svg>
+        `;
+
+        const BOMB_SVG = `
+            <svg width="28" height="28" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+                <path d="M18.5 8.5 L22 5" stroke="#8c4a63" stroke-width="2.2" stroke-linecap="round"/>
+                <circle cx="22.8" cy="4.2" r="2.1" fill="#f59e0b"/>
+                <rect x="15.5" y="7.5" width="4.5" height="3.5" rx="1" transform="rotate(42 15.5 7.5)" fill="#6d535e"/>
+                <circle cx="13" cy="15.5" r="7.5" fill="#4a3b42"/>
+                <circle cx="10.5" cy="13" r="2" fill="#9e8792"/>
+            </svg>
+        `;
+
+        function initBoard() {
+            board = Array.from({ length: ROWS }, (_, r) =>
+                Array.from({ length: COLS }, (_, c) => ({
+                    r,
+                    c,
+                    hasBomb: false,
+                    revealed: false,
+                    heart: false,
+                    hitBomb: false,
+                    adjacent: 0
+                }))
+            );
+            firstClickDone = false;
+            gameOver = false;
+            won = false;
+            bouquetOverlay.classList.remove('show');
+            statusText.textContent = 'Haz clic para descubrir zonas seguras o marca bombas con corazones.';
+            updateCounters();
+            renderBoard();
+        }
+
+        function getNeighbors(r, c) {
+            const list = [];
+            for (let dr = -1; dr <= 1; dr++) {
+                for (let dc = -1; dc <= 1; dc++) {
+                    if (dr === 0 && dc === 0) continue;
+                    const nr = r + dr;
+                    const nc = c + dc;
+                    if (nr >= 0 && nr < ROWS && nc >= 0 && nc < COLS) {
+                        list.push(board[nr][nc]);
+                    }
+                }
+            }
+            return list;
+        }
+
+        function placeBombs(safeR, safeC) {
+            const candidates = [];
+            for (let r = 0; r < ROWS; r++) {
+                for (let c = 0; c < COLS; c++) {
+                    const isSafeZone = Math.abs(r - safeR) <= 1 && Math.abs(c - safeC) <= 1;
+                    if (!isSafeZone) {
+                        candidates.push(board[r][c]);
+                    }
+                }
+            }
+
+            if (candidates.length < BOMB_COUNT) {
+                for (let r = 0; r < ROWS; r++) {
+                    for (let c = 0; c < COLS; c++) {
+                        if (!(r === safeR && c === safeC) && !candidates.includes(board[r][c])) {
+                            candidates.push(board[r][c]);
+                        }
+                    }
+                }
+            }
+
+            for (let i = candidates.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [candidates[i], candidates[j]] = [candidates[j], candidates[i]];
+            }
+
+            for (let i = 0; i < BOMB_COUNT && i < candidates.length; i++) {
+                candidates[i].hasBomb = true;
+            }
+
+            for (let r = 0; r < ROWS; r++) {
+                for (let c = 0; c < COLS; c++) {
+                    const cell = board[r][c];
+                    cell.adjacent = getNeighbors(r, c).filter(n => n.hasBomb).length;
+                }
+            }
+        }
+
+        function countHearts() {
+            let total = 0;
+            for (let r = 0; r < ROWS; r++) {
+                for (let c = 0; c < COLS; c++) {
+                    if (board[r][c].heart) total++;
+                }
+            }
+            return total;
+        }
+
+        function countValidHearts() {
+            let valid = 0;
+            for (let r = 0; r < ROWS; r++) {
+                for (let c = 0; c < COLS; c++) {
+                    if (board[r][c].heart && board[r][c].hasBomb) valid++;
+                }
+            }
+            return valid;
+        }
+
+        function updateCounters() {
+            const remaining = Math.max(0, BOMB_COUNT - countHearts());
+            bombsCounter.textContent = `Bombas: ${remaining}`;
+            heartsCounter.textContent = `Corazones: ${countValidHearts()} / ${BOMB_COUNT}`;
+        }
+
+        function toggleHeart(r, c) {
+            if (gameOver || won) return;
+            const cell = board[r][c];
+            if (cell.revealed) return;
+
+            cell.heart = !cell.heart;
+
+            if (!cell.heart) {
+                statusText.textContent = 'Corazón retirado.';
+            } else if (cell.hasBomb) {
+                statusText.textContent = '¡Corazón colocado en una bomba!';
+            } else {
+                statusText.textContent = 'Pista: aquí no hay bomba (marcado como equivocación).';
+            }
+
+            updateCounters();
+            renderBoard();
+        }
+
+        function revealCell(r, c) {
+            if (gameOver || won) return;
+            const cell = board[r][c];
+            if (cell.revealed || cell.heart) return;
+
+            if (!firstClickDone) {
+                firstClickDone = true;
+                placeBombs(r, c);
+            }
+
+            if (cell.hasBomb) {
+                cell.revealed = true;
+                cell.hitBomb = true;
+                gameOver = true;
+                for (let rr = 0; rr < ROWS; rr++) {
+                    for (let cc = 0; cc < COLS; cc++) {
+                        if (board[rr][cc].hasBomb) {
+                            board[rr][cc].revealed = true;
+                        }
+                    }
+                }
+                statusText.textContent = '¡Ha explotado una bomba! Pulsa Reiniciar para volver a intentarlo.';
+                updateCounters();
+                renderBoard();
+                return;
+            }
+
+            const queue = [cell];
+            cell.revealed = true;
+
+            while (queue.length > 0) {
+                const current = queue.shift();
+                if (current.adjacent === 0) {
+                    for (const neigh of getNeighbors(current.r, current.c)) {
+                        if (!neigh.revealed && !neigh.hasBomb) {
+                            neigh.revealed = true;
+                            neigh.heart = false;
+                            queue.push(neigh);
+                        }
+                    }
+                }
+            }
+
+            updateCounters();
+            renderBoard();
+            checkWinCondition();
+        }
+
+        function checkWinCondition() {
+            let safeUnrevealed = 0;
+            for (let r = 0; r < ROWS; r++) {
+                for (let c = 0; c < COLS; c++) {
+                    const cell = board[r][c];
+                    if (!cell.hasBomb && !cell.revealed) {
+                        safeUnrevealed++;
+                    }
+                }
+            }
+
+            if (safeUnrevealed === 0 && !gameOver) {
+                won = true;
+                for (let r = 0; r < ROWS; r++) {
+                    for (let c = 0; c < COLS; c++) {
+                        const cell = board[r][c];
+                        if (cell.hasBomb) {
+                            cell.heart = true;
+                        } else {
+                            cell.heart = false;
+                            cell.revealed = true;
+                        }
+                    }
+                }
+                updateCounters();
+                renderBoard();
+                statusText.textContent = '¡Has encontrado todas las zonas seguras!';
+                bouquetOverlay.classList.add('show');
+            }
+        }
+
+        function renderBoard() {
+            gridEl.innerHTML = '';
+
+            for (let r = 0; r < ROWS; r++) {
+                for (let c = 0; c < COLS; c++) {
+                    const cell = board[r][c];
+                    const btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.className = 'cell';
+                    btn.setAttribute('role', 'gridcell');
+                    btn.setAttribute('aria-label', `Fila ${r + 1}, columna ${c + 1}`);
+
+                    if (cell.hitBomb || (gameOver && cell.hasBomb && !cell.heart)) {
+                        btn.classList.add('bomb-hit');
+                        btn.innerHTML = BOMB_SVG;
+                    } else if (cell.heart) {
+                        if (firstClickDone && !cell.hasBomb) {
+                            btn.classList.add('heart-wrong');
+                            btn.innerHTML = `${HEART_SVG}<span class="wrong-cross">✕</span>`;
+                        } else {
+                            btn.classList.add('heart-valid');
+                            btn.innerHTML = HEART_SVG;
+                        }
+                    } else if (cell.revealed && !cell.hasBomb) {
+                        btn.classList.add('revealed-safe');
+                        const posX = (c / (COLS - 1)) * 100;
+                        const posY = (r / (ROWS - 1)) * 100;
+                        btn.style.backgroundPosition = `${posX}% ${posY}%`;
+
+                        if (cell.adjacent > 0) {
+                            btn.innerHTML = `<span class="num-badge n${cell.adjacent}">${cell.adjacent}</span>`;
+                        }
+                    }
+
+                    btn.addEventListener('click', () => {
+                        if (heartMode) {
+                            toggleHeart(r, c);
+                        } else {
+                            revealCell(r, c);
+                        }
+                    });
+
+                    btn.addEventListener('contextmenu', (e) => {
+                        e.preventDefault();
+                        toggleHeart(r, c);
+                    });
+
+                    gridEl.appendChild(btn);
+                }
+            }
+        }
+
+        heartModeBtn.addEventListener('click', () => {
+            heartMode = !heartMode;
+            heartModeBtn.classList.toggle('active', heartMode);
+            heartModeBtn.textContent = heartMode ? 'Modo corazón: ON' : 'Modo corazón: OFF';
+        });
+
+        restartBtn.addEventListener('click', initBoard);
+        closeBouquetBtn.addEventListener('click', () => {
+            bouquetOverlay.classList.remove('show');
+        });
+
+        initBoard();
+    </script>
+</body>
+</html>
