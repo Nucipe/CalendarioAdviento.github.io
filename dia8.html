@@ -1,0 +1,663 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Día 8 · Calendario de Adviento</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Nunito', sans-serif;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 26px 18px 64px;
+            background-image: linear-gradient(rgba(255, 248, 250, 0.28), rgba(255, 248, 250, 0.28)), url('https://i.imgur.com/8JcTmpY.png');
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            color: #4a3b42;
+            overflow-x: hidden;
+        }
+
+        .top-bar {
+            width: 100%;
+            max-width: 1040px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 14px;
+            z-index: 20;
+        }
+
+        .back-btn, .reset-btn, .num-btn, .action-sm-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            text-decoration: none;
+            color: #8c4a63;
+            background: rgba(255, 255, 255, 0.72);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            padding: 10px 18px;
+            border-radius: 50px;
+            font-weight: 700;
+            font-size: 0.92rem;
+            border: 1px solid rgba(255, 255, 255, 0.8);
+            box-shadow: 0 8px 32px rgba(180, 130, 150, 0.15);
+            cursor: pointer;
+            font-family: 'Nunito', sans-serif;
+            transition: transform 0.2s ease, background 0.2s ease;
+        }
+
+        .back-btn:hover, .reset-btn:hover, .num-btn:hover, .action-sm-btn:hover {
+            transform: translateY(-2px);
+            background: rgba(255, 255, 255, 0.88);
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 20px;
+            background: rgba(255, 255, 255, 0.72);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            padding: 18px 34px;
+            border-radius: 28px;
+            box-shadow: 0 8px 32px rgba(180, 130, 150, 0.15);
+            border: 1px solid rgba(255, 255, 255, 0.8);
+            max-width: 640px;
+            width: 100%;
+            z-index: 10;
+        }
+
+        h1 {
+            font-family: 'Great Vibes', cursive;
+            font-size: clamp(2.6rem, 6vw, 4rem);
+            font-weight: 400;
+            color: #8c4a63;
+            line-height: 1.1;
+            margin-bottom: 4px;
+            text-shadow: 1px 1px 2px rgba(255, 255, 255, 0.8);
+        }
+
+        .subtitle {
+            font-size: clamp(0.92rem, 2.3vw, 1.08rem);
+            font-weight: 600;
+            color: #6d535e;
+        }
+
+        .game-card {
+            position: relative;
+            width: 100%;
+            max-width: 720px;
+            background: rgba(255, 255, 255, 0.72);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            border-radius: 30px;
+            padding: 28px 24px 36px;
+            border: 1px solid rgba(255, 255, 255, 0.8);
+            box-shadow: 0 8px 32px rgba(180, 130, 150, 0.15);
+            display: flex;
+            flex-direction: column;
+            gap: 22px;
+            z-index: 5;
+        }
+
+        .meter-box {
+            background: rgba(255, 248, 250, 0.72);
+            border: 1px solid rgba(176, 112, 137, 0.25);
+            border-radius: 22px;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .meter-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .meter-title {
+            font-size: 0.98rem;
+            font-weight: 800;
+            color: #6d535e;
+        }
+
+        .temp-pill {
+            padding: 6px 14px;
+            border-radius: 999px;
+            font-size: 0.88rem;
+            font-weight: 800;
+            letter-spacing: 0.3px;
+            transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+        }
+
+        .temp-pill.cold {
+            background: rgba(198, 226, 245, 0.85);
+            color: #3d6380;
+            border: 1px solid rgba(114, 165, 204, 0.5);
+        }
+
+        .temp-pill.warm {
+            background: rgba(247, 218, 178, 0.9);
+            color: #8c5327;
+            border: 1px solid rgba(212, 148, 83, 0.55);
+        }
+
+        .temp-pill.hot {
+            background: rgba(245, 166, 146, 0.92);
+            color: #8a2c38;
+            border: 1px solid rgba(206, 92, 92, 0.55);
+        }
+
+        .temp-pill.won {
+            background: #8c4a63;
+            color: #fff8fa;
+            border: 1px solid #8c4a63;
+        }
+
+        .slider-row {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .temp-slider {
+            flex: 1;
+            -webkit-appearance: none;
+            appearance: none;
+            height: 14px;
+            border-radius: 999px;
+            background: rgba(176, 112, 137, 0.22);
+            outline: none;
+            cursor: pointer;
+        }
+
+        .temp-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 26px;
+            height: 26px;
+            border-radius: 50%;
+            background: #8c4a63;
+            border: 3px solid #fff8fa;
+            box-shadow: 0 4px 12px rgba(140, 74, 99, 0.32);
+            cursor: pointer;
+            transition: transform 0.15s ease;
+        }
+
+        .temp-slider::-webkit-slider-thumb:hover {
+            transform: scale(1.08);
+        }
+
+        .temp-slider::-moz-range-thumb {
+            width: 26px;
+            height: 26px;
+            border-radius: 50%;
+            background: #8c4a63;
+            border: 3px solid #fff8fa;
+            box-shadow: 0 4px 12px rgba(140, 74, 99, 0.32);
+            cursor: pointer;
+        }
+
+        .value-label {
+            min-width: 66px;
+            text-align: right;
+            font-size: 1rem;
+            font-weight: 800;
+            color: #8c4a63;
+        }
+
+        .meter-feedback {
+            min-height: 22px;
+            font-size: 0.94rem;
+            font-weight: 700;
+            color: #6d535e;
+        }
+
+        .hidden-unlock-btn {
+            position: absolute;
+            right: 14px;
+            bottom: 10px;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            border: 1px dashed rgba(140, 74, 99, 0.22);
+            background: rgba(255, 255, 255, 0.14);
+            color: rgba(140, 74, 99, 0.3);
+            font-family: 'Nunito', sans-serif;
+            font-size: 0.85rem;
+            font-weight: 800;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+        }
+
+        .hidden-unlock-btn:hover {
+            background: rgba(255, 255, 255, 0.85);
+            color: #8c4a63;
+            border-color: #8c4a63;
+            transform: scale(1.1);
+        }
+
+        .hidden-unlock-btn.found {
+            width: auto;
+            height: auto;
+            padding: 5px 12px;
+            border-radius: 999px;
+            border-style: solid;
+            background: #8c4a63;
+            color: #fff8fa;
+            border-color: #8c4a63;
+        }
+
+        .numpad-panel {
+            display: none;
+            background: rgba(255, 248, 250, 0.78);
+            border: 1px solid rgba(176, 112, 137, 0.28);
+            border-radius: 22px;
+            padding: 20px;
+            flex-direction: column;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .numpad-panel.open {
+            display: flex;
+            animation: revealBox 0.3s ease;
+        }
+
+        .numpad-title {
+            font-size: 0.96rem;
+            font-weight: 800;
+            color: #8c4a63;
+            text-align: center;
+        }
+
+        .date-display {
+            width: 100%;
+            max-width: 260px;
+            padding: 12px 16px;
+            border-radius: 16px;
+            background: rgba(255, 255, 255, 0.9);
+            border: 1.5px solid rgba(140, 74, 99, 0.35);
+            text-align: center;
+            font-size: 1.35rem;
+            font-weight: 800;
+            letter-spacing: 2px;
+            color: #4a3b42;
+            user-select: none;
+        }
+
+        .numpad-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 64px);
+            gap: 8px;
+        }
+
+        .num-btn {
+            width: 64px;
+            height: 48px;
+            padding: 0;
+            border-radius: 14px;
+            font-size: 1.05rem;
+            font-weight: 800;
+        }
+
+        .numpad-actions {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 8px;
+            margin-top: 2px;
+        }
+
+        .action-sm-btn {
+            padding: 8px 16px;
+            border-radius: 14px;
+            font-size: 0.86rem;
+        }
+
+        .action-sm-btn.primary {
+            background: #8c4a63;
+            color: #fff8fa;
+            border-color: #8c4a63;
+        }
+
+        .numpad-msg {
+            min-height: 20px;
+            font-size: 0.88rem;
+            font-weight: 700;
+            color: #6d535e;
+            text-align: center;
+        }
+
+        .numpad-msg.error {
+            color: #b83b5e;
+        }
+
+        .numpad-msg.ok {
+            color: #4c7a58;
+        }
+
+        .second-bar-box {
+            display: none;
+        }
+
+        .second-bar-box.unlocked {
+            display: flex;
+            animation: revealBox 0.35s ease;
+        }
+
+        @keyframes revealBox {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .victory-banner {
+            display: none;
+            margin-top: 22px;
+            max-width: 680px;
+            width: 100%;
+            text-align: center;
+            background: rgba(255, 255, 255, 0.88);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border-radius: 28px;
+            padding: 26px 30px;
+            border: 1px solid rgba(255, 255, 255, 0.92);
+            box-shadow: 0 8px 32px rgba(180, 130, 150, 0.22);
+            z-index: 15;
+        }
+
+        .victory-banner.show {
+            display: block;
+            animation: revealBox 0.4s ease;
+        }
+
+        .victory-banner h2 {
+            font-family: 'Great Vibes', cursive;
+            font-size: 2.9rem;
+            font-weight: 400;
+            color: #8c4a63;
+            margin-bottom: 6px;
+        }
+
+        .victory-banner p {
+            font-size: 1.05rem;
+            font-weight: 700;
+            color: #6d535e;
+            line-height: 1.55;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="top-bar">
+        <a href="index.html" class="back-btn">← Volver al calendario</a>
+        <button type="button" class="reset-btn" id="resetBtn">Reiniciar</button>
+    </div>
+
+    <header>
+        <h1>Día 8</h1>
+        <p class="subtitle">Diciembre a tu lado, 24 días haciéndote sonreír</p>
+    </header>
+
+    <main class="game-card" id="gameCard">
+        <!-- Barra 1: de 0 a 100, templado desde 85 -->
+        <section class="meter-box" aria-label="Barra de temperatura hasta 100">
+            <div class="meter-header">
+                <span class="meter-title">Adivina cuanto te quiero</span>
+                <span class="temp-pill cold" id="firstPill">Frío</span>
+            </div>
+
+            <div class="slider-row">
+                <input type="range" min="0" max="100" value="0" class="temp-slider" id="firstSlider" aria-label="Deslizar de 0 a 100">
+                <span class="value-label" id="firstValue">0</span>
+            </div>
+
+            <p class="meter-feedback" id="firstFeedback">
+                Frío... a partir del 85 se vuelve templado.
+            </p>
+        </section>
+
+        <!-- Panel con numpad y pantalla DD / MM / AA (se abre al clicar el botoncito) -->
+        <section class="numpad-panel" id="numpadPanel" aria-label="Introducir contraseña de fecha">
+            <span class="numpad-title">Introduce la fecha clave</span>
+            <div class="date-display" id="dateDisplay">__ / __ / __</div>
+
+            <div class="numpad-grid" id="numpadGrid"></div>
+
+            <div class="numpad-actions">
+                <button type="button" class="action-sm-btn" id="backspaceNumBtn">← Borrar</button>
+                <button type="button" class="action-sm-btn" id="clearNumBtn">Limpiar</button>
+                <button type="button" class="action-sm-btn primary" id="confirmNumBtn">Confirmar</button>
+            </div>
+
+            <p class="numpad-msg" id="numpadMsg"></p>
+        </section>
+
+        <!-- Segunda barra: empieza en templado, al acercarse pone caliente, te estás quemando, y al llegar pone lo conseguiste -->
+        <section class="meter-box second-bar-box" id="secondBarBox" aria-label="Segunda barra">
+            <div class="meter-header">
+                <span class="meter-title">Con esta te podras acercar un poco más</span>
+                <span class="temp-pill warm" id="secondPill">Templado</span>
+            </div>
+
+            <div class="slider-row">
+                <input type="range" min="0" max="101" value="0" class="temp-slider" id="secondSlider" aria-label="Deslizar segunda barra">
+                <span class="value-label" id="secondValue">0</span>
+            </div>
+
+            <p class="meter-feedback" id="secondFeedback">
+                Templado... ve subiendo para acercarte al final.
+            </p>
+        </section>
+
+        <!-- Botoncito escondido -->
+        <button
+            type="button"
+            class="hidden-unlock-btn"
+            id="hiddenUnlockBtn"
+            aria-label="Botón escondido"
+        >·</button>
+    </main>
+
+    <section class="victory-banner" id="victoryBanner">
+        <h2>Lo conseguiste</h2>
+        <p id="victoryMessage">
+            Te quiero hasta el infinito, y porque no se puede más, si no tambien.
+        </p>
+    </section>
+
+    <script>
+        const firstSlider = document.getElementById('firstSlider');
+        const firstValue = document.getElementById('firstValue');
+        const firstPill = document.getElementById('firstPill');
+        const firstFeedback = document.getElementById('firstFeedback');
+
+        const hiddenUnlockBtn = document.getElementById('hiddenUnlockBtn');
+        const numpadPanel = document.getElementById('numpadPanel');
+        const dateDisplay = document.getElementById('dateDisplay');
+        const numpadGrid = document.getElementById('numpadGrid');
+        const backspaceNumBtn = document.getElementById('backspaceNumBtn');
+        const clearNumBtn = document.getElementById('clearNumBtn');
+        const confirmNumBtn = document.getElementById('confirmNumBtn');
+        const numpadMsg = document.getElementById('numpadMsg');
+
+        const secondBarBox = document.getElementById('secondBarBox');
+        const secondSlider = document.getElementById('secondSlider');
+        const secondValue = document.getElementById('secondValue');
+        const secondPill = document.getElementById('secondPill');
+        const secondFeedback = document.getElementById('secondFeedback');
+
+        const victoryBanner = document.getElementById('victoryBanner');
+        const resetBtn = document.getElementById('resetBtn');
+
+        const TARGET_DIGITS = '100923';
+        let enteredDigits = '';
+        let buttonFound = false;
+        let secondUnlocked = false;
+
+        function formatDateDisplay(digits) {
+            const d0 = digits[0] || '_';
+            const d1 = digits[1] || '_';
+            const m0 = digits[2] || '_';
+            const m1 = digits[3] || '_';
+            const y0 = digits[4] || '_';
+            const y1 = digits[5] || '_';
+            return `${d0}${d1} / ${m0}${m1} / ${y0}${y1}`;
+        }
+
+        function renderDisplay() {
+            dateDisplay.textContent = formatDateDisplay(enteredDigits);
+        }
+
+        function buildNumpad() {
+            numpadGrid.innerHTML = '';
+            const keys = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '0'];
+            keys.forEach((k) => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'num-btn';
+                btn.textContent = k;
+                if (k === '0') {
+                    btn.style.gridColumn = '2';
+                }
+                btn.addEventListener('click', () => {
+                    if (enteredDigits.length < 6) {
+                        enteredDigits += k;
+                        numpadMsg.textContent = '';
+                        numpadMsg.className = 'numpad-msg';
+                        renderDisplay();
+                    }
+                });
+                numpadGrid.appendChild(btn);
+            });
+        }
+
+        function updateFirstBar() {
+            const val = Number(firstSlider.value);
+            firstValue.textContent = String(val);
+
+            if (val >= 85) {
+                firstPill.textContent = 'Templado';
+                firstPill.className = 'temp-pill warm';
+                firstFeedback.textContent = 'Templado! Tan poquito te piensas que te quiero? Busca el botoncito escondido';
+            } else {
+                firstPill.textContent = 'Frío';
+                firstPill.className = 'temp-pill cold';
+                firstFeedback.textContent = 'Frío... ';
+            }
+        }
+
+        function updateSecondBar() {
+            const rawVal = Number(secondSlider.value);
+            const isMaxInfinity = rawVal === 101;
+
+            secondValue.textContent = isMaxInfinity ? '∞' : String(rawVal);
+
+            if (isMaxInfinity) {
+                secondPill.textContent = 'Lo conseguiste';
+                secondPill.className = 'temp-pill won';
+                secondFeedback.textContent = 'Lo conseguiste.';
+                victoryBanner.classList.add('show');
+                victoryBanner.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            } else if (rawVal >= 65) {
+                secondPill.textContent = 'Caliente';
+                secondPill.className = 'temp-pill hot';
+                secondFeedback.textContent = 'Caliente, te vas acercando';
+                victoryBanner.classList.remove('show');
+            } else {
+                secondPill.textContent = 'Templado';
+                secondPill.className = 'temp-pill warm';
+                secondFeedback.textContent = 'Templado... sigue subiendo hacia el final.';
+                victoryBanner.classList.remove('show');
+            }
+        }
+
+        hiddenUnlockBtn.addEventListener('click', () => {
+            buttonFound = true;
+            hiddenUnlockBtn.classList.add('found');
+            hiddenUnlockBtn.textContent = 'Contraseña';
+            numpadPanel.classList.add('open');
+            numpadMsg.textContent = 'Introduce la fecha (DD / MM / AA) y pulsa Confirmar.';
+            numpadMsg.className = 'numpad-msg';
+        });
+
+        backspaceNumBtn.addEventListener('click', () => {
+            if (enteredDigits.length > 0) {
+                enteredDigits = enteredDigits.slice(0, -1);
+                numpadMsg.textContent = '';
+                numpadMsg.className = 'numpad-msg';
+                renderDisplay();
+            }
+        });
+
+        clearNumBtn.addEventListener('click', () => {
+            enteredDigits = '';
+            numpadMsg.textContent = '';
+            numpadMsg.className = 'numpad-msg';
+            renderDisplay();
+        });
+
+        confirmNumBtn.addEventListener('click', () => {
+            if (enteredDigits === TARGET_DIGITS) {
+                secondUnlocked = true;
+                secondBarBox.classList.add('unlocked');
+                numpadMsg.textContent = 'Fecha correcta. Segunda barra desbloqueada.';
+                numpadMsg.className = 'numpad-msg ok';
+                updateSecondBar();
+            } else {
+                numpadMsg.textContent = 'Fecha incorrecta. Revisa los 6 números.';
+                numpadMsg.className = 'numpad-msg error';
+            }
+        });
+
+        firstSlider.addEventListener('input', updateFirstBar);
+        secondSlider.addEventListener('input', updateSecondBar);
+
+        resetBtn.addEventListener('click', () => {
+            firstSlider.value = 0;
+            secondSlider.value = 0;
+            enteredDigits = '';
+            buttonFound = false;
+            secondUnlocked = false;
+            hiddenUnlockBtn.classList.remove('found');
+            hiddenUnlockBtn.textContent = '·';
+            numpadPanel.classList.remove('open');
+            secondBarBox.classList.remove('unlocked');
+            victoryBanner.classList.remove('show');
+            numpadMsg.textContent = '';
+            numpadMsg.className = 'numpad-msg';
+            renderDisplay();
+            updateFirstBar();
+            updateSecondBar();
+        });
+
+        buildNumpad();
+        renderDisplay();
+        updateFirstBar();
+        updateSecondBar();
+    </script>
+</body>
+</html>
