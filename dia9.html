@@ -1,0 +1,767 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Día 9 · Calendario de Adviento</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Nunito', sans-serif;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 26px 18px 64px;
+            background-image: linear-gradient(rgba(255, 248, 250, 0.28), rgba(255, 248, 250, 0.28)), url('https://i.imgur.com/8JcTmpY.png');
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            color: #4a3b42;
+            overflow-x: hidden;
+        }
+
+        .top-bar {
+            width: 100%;
+            max-width: 1040px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 14px;
+            z-index: 20;
+        }
+
+        .back-btn, .reset-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            text-decoration: none;
+            color: #8c4a63;
+            background: rgba(255, 255, 255, 0.72);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            padding: 10px 18px;
+            border-radius: 50px;
+            font-weight: 700;
+            font-size: 0.92rem;
+            border: 1px solid rgba(255, 255, 255, 0.8);
+            box-shadow: 0 8px 32px rgba(180, 130, 150, 0.15);
+            cursor: pointer;
+            font-family: 'Nunito', sans-serif;
+            transition: transform 0.2s ease, background 0.2s ease;
+        }
+
+        .back-btn:hover, .reset-btn:hover {
+            transform: translateY(-2px);
+            background: rgba(255, 255, 255, 0.88);
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 20px;
+            background: rgba(255, 255, 255, 0.72);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            padding: 18px 34px;
+            border-radius: 28px;
+            box-shadow: 0 8px 32px rgba(180, 130, 150, 0.15);
+            border: 1px solid rgba(255, 255, 255, 0.8);
+            max-width: 640px;
+            width: 100%;
+            z-index: 10;
+        }
+
+        h1 {
+            font-family: 'Great Vibes', cursive;
+            font-size: clamp(2.8rem, 6vw, 4.1rem);
+            font-weight: 400;
+            color: #8c4a63;
+            line-height: 1.1;
+            margin-bottom: 4px;
+            text-shadow: 1px 1px 2px rgba(255, 255, 255, 0.8);
+        }
+
+        .subtitle {
+            font-size: clamp(0.92rem, 2.3vw, 1.08rem);
+            font-weight: 600;
+            color: #6d535e;
+        }
+
+        .game-card {
+            width: 100%;
+            max-width: 860px;
+            background: rgba(255, 255, 255, 0.72);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            border-radius: 30px;
+            padding: 22px 20px 26px;
+            border: 1px solid rgba(255, 255, 255, 0.8);
+            box-shadow: 0 8px 32px rgba(180, 130, 150, 0.15);
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            z-index: 5;
+        }
+
+        .hud-bar {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            padding: 12px 18px;
+            border-radius: 20px;
+            background: rgba(255, 248, 250, 0.72);
+            border: 1px solid rgba(176, 112, 137, 0.25);
+            font-size: 0.92rem;
+            font-weight: 700;
+            color: #6d535e;
+        }
+
+        .status-text {
+            color: #8c4a63;
+            font-weight: 800;
+        }
+
+        .collected-words {
+            min-height: 54px;
+            padding: 12px 16px;
+            border-radius: 20px;
+            background: rgba(255, 248, 250, 0.65);
+            border: 1px solid rgba(176, 112, 137, 0.25);
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 7px;
+            font-size: 0.95rem;
+            font-weight: 700;
+            color: #6d535e;
+        }
+
+        .word-chip {
+            padding: 4px 10px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.85);
+            border: 1px solid rgba(140, 74, 99, 0.28);
+            color: #8c4a63;
+            font-weight: 800;
+        }
+
+        .word-placeholder {
+            padding: 4px 10px;
+            border-radius: 999px;
+            background: rgba(176, 112, 137, 0.12);
+            color: rgba(109, 83, 94, 0.45);
+            font-weight: 700;
+        }
+
+        .arena-wrap {
+            width: 100%;
+            border-radius: 24px;
+            overflow: hidden;
+            border: 1.5px solid rgba(176, 112, 137, 0.35);
+            background: linear-gradient(180deg, rgba(255, 246, 250, 0.85), rgba(242, 232, 248, 0.78));
+            box-shadow: inset 0 0 24px rgba(140, 74, 99, 0.08);
+            position: relative;
+        }
+
+        canvas#gameCanvas {
+            display: block;
+            width: 100%;
+            height: 450px;
+            cursor: crosshair;
+            touch-action: none;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        .helper-tip {
+            font-size: 0.84rem;
+            font-weight: 600;
+            color: #6d535e;
+            text-align: center;
+        }
+
+        .victory-banner {
+            display: none;
+            margin-top: 22px;
+            max-width: 720px;
+            width: 100%;
+            text-align: center;
+            background: rgba(255, 255, 255, 0.88);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border-radius: 28px;
+            padding: 26px 30px;
+            border: 1px solid rgba(255, 255, 255, 0.92);
+            box-shadow: 0 8px 32px rgba(180, 130, 150, 0.22);
+            z-index: 15;
+        }
+
+        .victory-banner.show {
+            display: block;
+            animation: popIn 0.4s ease;
+        }
+
+        @keyframes popIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .victory-banner h2 {
+            font-family: 'Great Vibes', cursive;
+            font-size: 2.9rem;
+            font-weight: 400;
+            color: #8c4a63;
+            margin-bottom: 8px;
+        }
+
+        .victory-banner p {
+            font-size: 1.05rem;
+            font-weight: 700;
+            color: #6d535e;
+            line-height: 1.6;
+        }
+
+        @media (max-width: 600px) {
+            canvas#gameCanvas {
+                height: 400px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="top-bar">
+        <a href="index.html" class="back-btn">← Volver al calendario</a>
+        <button type="button" class="reset-btn" id="resetBtn">Reiniciar</button>
+    </div>
+
+    <header>
+        <h1>Día 9</h1>
+        <p class="subtitle">Dispara a los globos para reunir cada palabra</p>
+    </header>
+
+    <main class="game-card">
+        <div class="hud-bar">
+            <span id="wordsCounter">Palabras: 0 / 24</span>
+            <span id="statusText" class="status-text">Toca o apunta con el arco y dispara a los globos.</span>
+            <span id="arrowsCounter">Flechas: 0</span>
+        </div>
+
+        <section class="collected-words" id="collectedWords" aria-label="Palabras conseguidas"></section>
+
+        <div class="arena-wrap">
+            <canvas id="gameCanvas" width="820" height="450"></canvas>
+        </div>
+
+        <p class="helper-tip">
+            En móvil o PC: toca y arrastra para apuntar, y suelta (o haz clic) para disparar una flecha.
+        </p>
+    </main>
+
+    <section class="victory-banner" id="victoryBanner">
+        <h2>¡Mensaje completado!</h2>
+        <p id="victoryMessage">
+            te quiero muchisimo, llevamos bastante tiempo juntos ya pero se queda muy corto en comparacion con todo el tiempo que quiero estar a tu lado.
+        </p>
+    </section>
+
+    <script>
+        const MENSAJE_OBJETIVO =
+            'te quiero muchisimo, llevamos bastante tiempo juntos ya pero se queda muy corto en comparacion con todo el tiempo que quiero estar a tu lado.';
+
+        const PALABRAS = MENSAJE_OBJETIVO.split(' ');
+
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+        const wordsCounter = document.getElementById('wordsCounter');
+        const arrowsCounter = document.getElementById('arrowsCounter');
+        const statusText = document.getElementById('statusText');
+        const collectedWordsEl = document.getElementById('collectedWords');
+        const victoryBanner = document.getElementById('victoryBanner');
+        const resetBtn = document.getElementById('resetBtn');
+
+        const BALLOON_PALETTES = [
+            { fill: '#f5b5cb', stroke: '#c97493', text: '#5c2d41' },
+            { fill: '#d6c2f2', stroke: '#9b7ec9', text: '#3e2d5c' },
+            { fill: '#f7c6a8', stroke: '#cf8c63', text: '#5e3821' },
+            { fill: '#bee3f8', stroke: '#72a8cc', text: '#264961' },
+            { fill: '#fce2a6', stroke: '#cca04b', text: '#5c4618' }
+        ];
+
+        let width = 820;
+        let height = 450;
+
+        let bowX = width * 0.5;
+        let bowY = height - 44;
+        let aimX = width * 0.5;
+        let aimY = height * 0.35;
+
+        let capturedIndices = new Set();
+        let activeBalloons = [];
+        let arrows = [];
+        let particles = [];
+        let arrowsShot = 0;
+        let gameWon = false;
+
+        let activePointerId = null;
+        let spawnTimer = 0;
+        let lastTime = performance.now();
+
+        function syncCanvasSize() {
+            const rect = canvas.getBoundingClientRect();
+            const dpr = Math.min(window.devicePixelRatio || 1, 2);
+            const targetW = Math.max(300, Math.round(rect.width || 360));
+            const targetH = Math.max(300, Math.round(rect.height || 400));
+
+            canvas.width = Math.round(targetW * dpr);
+            canvas.height = Math.round(targetH * dpr);
+
+            width = targetW;
+            height = targetH;
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+            bowX = width * 0.5;
+            bowY = height - 42;
+            if (aimY > bowY - 20) {
+                aimY = height * 0.35;
+            }
+        }
+
+        function renderCollectedWords() {
+            collectedWordsEl.innerHTML = '';
+            PALABRAS.forEach((word, idx) => {
+                const span = document.createElement('span');
+                if (capturedIndices.has(idx)) {
+                    span.className = 'word-chip';
+                    span.textContent = word;
+                } else {
+                    span.className = 'word-placeholder';
+                    span.textContent = '••••';
+                }
+                collectedWordsEl.appendChild(span);
+            });
+
+            wordsCounter.textContent = `Palabras: ${capturedIndices.size} / ${PALABRAS.length}`;
+            arrowsCounter.textContent = `Flechas: ${arrowsShot}`;
+        }
+
+        function pickNextWordIndex() {
+            const activeSet = new Set(activeBalloons.map(b => b.wordIndex));
+            const uncaptured = [];
+            for (let i = 0; i < PALABRAS.length; i++) {
+                if (!capturedIndices.has(i)) {
+                    uncaptured.push(i);
+                }
+            }
+            if (uncaptured.length === 0) return null;
+
+            const available = uncaptured.filter(i => !activeSet.has(i));
+            const pool = available.length > 0 ? available : uncaptured;
+            return pool[Math.floor(Math.random() * pool.length)];
+        }
+
+        function spawnBalloon() {
+            if (gameWon) return;
+            const isSmallScreen = width < 520;
+            const maxConcurrent = isSmallScreen ? 4 : 6;
+            if (activeBalloons.length >= maxConcurrent) return;
+
+            const wordIndex = pickNextWordIndex();
+            if (wordIndex === null) return;
+
+            const word = PALABRAS[wordIndex];
+            const palette = BALLOON_PALETTES[wordIndex % BALLOON_PALETTES.length];
+            const minRx = isSmallScreen ? 42 : 38;
+            const radiusX = Math.max(minRx, Math.min(62, word.length * 5.6 + 26));
+            const radiusY = Math.max(34, Math.min(44, radiusX * 0.74));
+
+            const marginX = radiusX + 16;
+            const x = marginX + Math.random() * Math.max(30, width - marginX * 2);
+            const minY = radiusY + 20;
+            const maxY = Math.max(minY + 40, height * 0.58);
+            const y = minY + Math.random() * (maxY - minY);
+
+            activeBalloons.push({
+                wordIndex,
+                word,
+                palette,
+                x,
+                y,
+                baseX: x,
+                baseY: y,
+                rx: radiusX,
+                ry: radiusY,
+                age: 0,
+                maxLife: 5.8 + Math.random() * 2.2,
+                driftPhase: Math.random() * Math.PI * 2,
+                driftAmpX: 8 + Math.random() * 12,
+                driftAmpY: 5 + Math.random() * 7
+            });
+        }
+
+        function getBalloonScale(b) {
+            const fadeIn = Math.min(1, b.age / 0.35);
+            const remaining = b.maxLife - b.age;
+            const fadeOut = remaining < 0.55 ? Math.max(0, remaining / 0.55) : 1;
+            return Math.min(fadeIn, fadeOut);
+        }
+
+        function shootArrow(targetX, targetY) {
+            if (gameWon) return;
+            aimX = targetX;
+            aimY = targetY;
+
+            const dx = aimX - bowX;
+            const dy = aimY - bowY;
+            const angle = Math.atan2(dy, dx);
+            const speed = 740;
+
+            arrows.push({
+                x: bowX + Math.cos(angle) * 26,
+                y: bowY + Math.sin(angle) * 26,
+                prevX: bowX + Math.cos(angle) * 26,
+                prevY: bowY + Math.sin(angle) * 26,
+                vx: Math.cos(angle) * speed,
+                vy: Math.sin(angle) * speed,
+                angle
+            });
+
+            arrowsShot++;
+            arrowsCounter.textContent = `Flechas: ${arrowsShot}`;
+        }
+
+        function createBurst(x, y, color) {
+            for (let i = 0; i < 12; i++) {
+                const ang = (Math.PI * 2 * i) / 12 + Math.random() * 0.3;
+                const spd = 45 + Math.random() * 90;
+                particles.push({
+                    x,
+                    y,
+                    vx: Math.cos(ang) * spd,
+                    vy: Math.sin(ang) * spd,
+                    alpha: 1,
+                    color
+                });
+            }
+        }
+
+        function checkVictory() {
+            if (capturedIndices.size === PALABRAS.length && !gameWon) {
+                gameWon = true;
+                activeBalloons = [];
+                statusText.textContent = '¡Has acertado todas las palabras!';
+                victoryBanner.classList.add('show');
+                victoryBanner.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            }
+        }
+
+        function segmentHitsBalloon(x1, y1, x2, y2, b, rx, ry) {
+            // Muestreamos varios puntos a lo largo del trayecto de la flecha en el frame
+            const steps = 5;
+            for (let s = 0; s <= steps; s++) {
+                const t = s / steps;
+                const px = x1 + (x2 - x1) * t;
+                const py = y1 + (y2 - y1) * t;
+                const normDist = ((px - b.x) * (px - b.x)) / (rx * rx) +
+                                 ((py - b.y) * (py - b.y)) / (ry * ry);
+                if (normDist <= 1.18) {
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        function update(dt) {
+            if (!gameWon) {
+                spawnTimer += dt;
+                if (spawnTimer >= 1.1) {
+                    spawnTimer = 0;
+                    spawnBalloon();
+                }
+            }
+
+            for (let i = activeBalloons.length - 1; i >= 0; i--) {
+                const b = activeBalloons[i];
+                b.age += dt;
+                b.x = b.baseX + Math.sin(b.age * 1.3 + b.driftPhase) * b.driftAmpX;
+                b.y = b.baseY + Math.cos(b.age * 1.0 + b.driftPhase) * b.driftAmpY;
+
+                if (b.age >= b.maxLife) {
+                    activeBalloons.splice(i, 1);
+                }
+            }
+
+            for (let i = arrows.length - 1; i >= 0; i--) {
+                const a = arrows[i];
+                a.prevX = a.x;
+                a.prevY = a.y;
+                a.x += a.vx * dt;
+                a.y += a.vy * dt;
+
+                const tipX = a.x + Math.cos(a.angle) * 18;
+                const tipY = a.y + Math.sin(a.angle) * 18;
+                const prevTipX = a.prevX + Math.cos(a.angle) * 18;
+                const prevTipY = a.prevY + Math.sin(a.angle) * 18;
+
+                let hit = false;
+                for (let j = activeBalloons.length - 1; j >= 0; j--) {
+                    const b = activeBalloons[j];
+                    const scale = getBalloonScale(b);
+                    if (scale < 0.2) continue;
+
+                    const rx = b.rx * scale;
+                    const ry = b.ry * scale;
+
+                    if (segmentHitsBalloon(prevTipX, prevTipY, tipX, tipY, b, rx, ry)) {
+                        capturedIndices.add(b.wordIndex);
+                        createBurst(b.x, b.y, b.palette.stroke);
+                        activeBalloons.splice(j, 1);
+                        hit = true;
+                        statusText.textContent = `Palabra conseguida: "${b.word}"`;
+                        renderCollectedWords();
+                        checkVictory();
+                        break;
+                    }
+                }
+
+                if (hit || a.x < -50 || a.x > width + 50 || a.y < -50 || a.y > height + 50) {
+                    arrows.splice(i, 1);
+                }
+            }
+
+            for (let i = particles.length - 1; i >= 0; i--) {
+                const p = particles[i];
+                p.x += p.vx * dt;
+                p.y += p.vy * dt;
+                p.alpha -= dt * 1.8;
+                if (p.alpha <= 0) {
+                    particles.splice(i, 1);
+                }
+            }
+        }
+
+        function drawBow() {
+            const angle = Math.atan2(aimY - bowY, aimX - bowX);
+
+            ctx.save();
+            ctx.setLineDash([6, 6]);
+            ctx.strokeStyle = 'rgba(140, 74, 99, 0.35)';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(bowX, bowY);
+            ctx.lineTo(bowX + Math.cos(angle) * 115, bowY + Math.sin(angle) * 115);
+            ctx.stroke();
+            ctx.setLineDash([]);
+
+            ctx.translate(bowX, bowY);
+            ctx.rotate(angle);
+
+            ctx.strokeStyle = 'rgba(109, 83, 94, 0.65)';
+            ctx.lineWidth = 1.6;
+            ctx.beginPath();
+            ctx.moveTo(-6, -28);
+            ctx.lineTo(-14, 0);
+            ctx.lineTo(-6, 28);
+            ctx.stroke();
+
+            ctx.strokeStyle = '#8c4a63';
+            ctx.lineWidth = 5;
+            ctx.lineCap = 'round';
+            ctx.beginPath();
+            ctx.arc(-4, 0, 28, -1.15, 1.15);
+            ctx.stroke();
+
+            if (!gameWon) {
+                ctx.strokeStyle = '#6d535e';
+                ctx.lineWidth = 2.5;
+                ctx.beginPath();
+                ctx.moveTo(-14, 0);
+                ctx.lineTo(24, 0);
+                ctx.stroke();
+
+                ctx.fillStyle = '#8c4a63';
+                ctx.beginPath();
+                ctx.moveTo(30, 0);
+                ctx.lineTo(21, -5);
+                ctx.lineTo(21, 5);
+                ctx.closePath();
+                ctx.fill();
+            }
+
+            ctx.restore();
+        }
+
+        function drawBalloons() {
+            activeBalloons.forEach(b => {
+                const scale = getBalloonScale(b);
+                if (scale <= 0.02) return;
+
+                ctx.save();
+                ctx.translate(b.x, b.y);
+                ctx.scale(scale, scale);
+                ctx.globalAlpha = Math.min(1, scale * 1.15);
+
+                ctx.strokeStyle = 'rgba(109, 83, 94, 0.55)';
+                ctx.lineWidth = 1.6;
+                ctx.beginPath();
+                ctx.moveTo(0, b.ry);
+                ctx.quadraticCurveTo(6, b.ry + 12, -2, b.ry + 24);
+                ctx.stroke();
+
+                ctx.fillStyle = b.palette.fill;
+                ctx.strokeStyle = b.palette.stroke;
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.ellipse(0, 0, b.rx, b.ry, 0, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.fillStyle = b.palette.stroke;
+                ctx.beginPath();
+                ctx.moveTo(-4, b.ry - 1);
+                ctx.lineTo(4, b.ry - 1);
+                ctx.lineTo(0, b.ry + 5);
+                ctx.closePath();
+                ctx.fill();
+
+                ctx.fillStyle = b.palette.text;
+                ctx.font = '800 14px Nunito, sans-serif';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText(b.word, 0, 1);
+
+                ctx.restore();
+            });
+        }
+
+        function drawArrows() {
+            arrows.forEach(a => {
+                ctx.save();
+                ctx.translate(a.x, a.y);
+                ctx.rotate(a.angle);
+
+                ctx.strokeStyle = '#6d535e';
+                ctx.lineWidth = 2.6;
+                ctx.beginPath();
+                ctx.moveTo(-16, 0);
+                ctx.lineTo(18, 0);
+                ctx.stroke();
+
+                ctx.fillStyle = '#8c4a63';
+                ctx.beginPath();
+                ctx.moveTo(25, 0);
+                ctx.lineTo(15, -5);
+                ctx.lineTo(15, 5);
+                ctx.closePath();
+                ctx.fill();
+
+                ctx.restore();
+            });
+        }
+
+        function drawParticles() {
+            particles.forEach(p => {
+                ctx.save();
+                ctx.globalAlpha = Math.max(0, p.alpha);
+                ctx.fillStyle = p.color;
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, 4, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+            });
+        }
+
+        function render() {
+            ctx.clearRect(0, 0, width, height);
+            drawBalloons();
+            drawArrows();
+            drawParticles();
+            drawBow();
+        }
+
+        function loop(now) {
+            const dt = Math.min(0.05, (now - lastTime) / 1000);
+            lastTime = now;
+            update(dt);
+            render();
+            requestAnimationFrame(loop);
+        }
+
+        function getPointerPos(clientX, clientY) {
+            const rect = canvas.getBoundingClientRect();
+            return {
+                x: Math.max(0, Math.min(width, clientX - rect.left)),
+                y: Math.max(0, Math.min(height, clientY - rect.top))
+            };
+        }
+
+        canvas.addEventListener('pointerdown', (e) => {
+            if (gameWon) return;
+            e.preventDefault();
+            activePointerId = e.pointerId;
+            const pos = getPointerPos(e.clientX, e.clientY);
+            aimX = pos.x;
+            aimY = pos.y;
+        });
+
+        window.addEventListener('pointermove', (e) => {
+            const pos = getPointerPos(e.clientX, e.clientY);
+            if (activePointerId === e.pointerId || e.pointerType === 'mouse') {
+                aimX = pos.x;
+                aimY = pos.y;
+            }
+        });
+
+        window.addEventListener('pointerup', (e) => {
+            if (activePointerId === e.pointerId) {
+                activePointerId = null;
+                const pos = getPointerPos(e.clientX, e.clientY);
+                shootArrow(pos.x, pos.y);
+            }
+        });
+
+        window.addEventListener('pointercancel', (e) => {
+            if (activePointerId === e.pointerId) {
+                activePointerId = null;
+            }
+        });
+
+        resetBtn.addEventListener('click', () => {
+            capturedIndices = new Set();
+            activeBalloons = [];
+            arrows = [];
+            particles = [];
+            arrowsShot = 0;
+            gameWon = false;
+            activePointerId = null;
+            spawnTimer = 0.8;
+            victoryBanner.classList.remove('show');
+            statusText.textContent = 'Toca o apunta con el arco y dispara a los globos.';
+            renderCollectedWords();
+            spawnBalloon();
+            spawnBalloon();
+        });
+
+        window.addEventListener('resize', syncCanvasSize);
+
+        syncCanvasSize();
+        renderCollectedWords();
+        spawnBalloon();
+        spawnBalloon();
+        requestAnimationFrame(loop);
+    </script>
+</body>
+</html>
