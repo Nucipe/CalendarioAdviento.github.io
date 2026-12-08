@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Día 10 · Calendario de Adviento</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Nunito', sans-serif;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 26px 18px 64px;
+            background-image: linear-gradient(rgba(255, 248, 250, 0.28), rgba(255, 248, 250, 0.28)), url('https://i.imgur.com/8JcTmpY.png');
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            color: #4a3b42;
+            overflow-x: hidden;
+        }
+
+        .top-bar {
+            width: 100%;
+            max-width: 1040px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 14px;
+            z-index: 20;
+        }
+
+        .back-btn, .action-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            text-decoration: none;
+            color: #8c4a63;
+            background: rgba(255, 255, 255, 0.72);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            padding: 10px 18px;
+            border-radius: 50px;
+            font-weight: 700;
+            font-size: 0.92rem;
+            border: 1px solid rgba(255, 255, 255, 0.8);
+            box-shadow: 0 8px 32px rgba(180, 130, 150, 0.15);
+            cursor: pointer;
+            font-family: 'Nunito', sans-serif;
+            transition: transform 0.2s ease, background 0.2s ease;
+        }
+
+        .back-btn:hover, .action-btn:hover {
+            transform: translateY(-2px);
+            background: rgba(255, 255, 255, 0.88);
+        }
+
+        .action-btn.primary {
+            background: #8c4a63;
+            color: #fff8fa;
+            border-color: #8c4a63;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 20px;
+            background: rgba(255, 255, 255, 0.72);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            padding: 18px 34px;
+            border-radius: 28px;
+            box-shadow: 0 8px 32px rgba(180, 130, 150, 0.15);
+            border: 1px solid rgba(255, 255, 255, 0.8);
+            max-width: 640px;
+            width: 100%;
+            z-index: 10;
+        }
+
+        h1 {
+            font-family: 'Great Vibes', cursive;
+            font-size: clamp(2.8rem, 6vw, 4.1rem);
+            font-weight: 400;
+            color: #8c4a63;
+            line-height: 1.1;
+            margin-bottom: 4px;
+            text-shadow: 1px 1px 2px rgba(255, 255, 255, 0.8);
+        }
+
+        .subtitle {
+            font-size: clamp(0.92rem, 2.3vw, 1.08rem);
+            font-weight: 600;
+            color: #6d535e;
+        }
+
+        .game-card {
+            width: 100%;
+            max-width: 920px;
+            background: rgba(255, 255, 255, 0.72);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            border-radius: 30px;
+            padding: 24px 20px 28px;
+            border: 1px solid rgba(255, 255, 255, 0.8);
+            box-shadow: 0 8px 32px rgba(180, 130, 150, 0.15);
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+            z-index: 5;
+        }
+
+        .hud-bar {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            padding: 12px 18px;
+            border-radius: 20px;
+            background: rgba(255, 248, 250, 0.72);
+            border: 1px solid rgba(176, 112, 137, 0.25);
+            font-size: 0.92rem;
+            font-weight: 700;
+            color: #6d535e;
+        }
+
+        .status-text {
+            color: #8c4a63;
+            font-weight: 800;
+        }
+
+        .timeline-labels {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.85rem;
+            font-weight: 800;
+            color: #8c4a63;
+            padding: 0 4px;
+        }
+
+        .photos-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(156px, 1fr));
+            gap: 14px;
+        }
+
+        .photo-card {
+            background: rgba(255, 250, 252, 0.85);
+            border-radius: 20px;
+            padding: 10px;
+            border: 2px solid rgba(176, 112, 137, 0.3);
+            box-shadow: 0 4px 14px rgba(140, 74, 99, 0.08);
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            cursor: pointer;
+            transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+        }
+
+        .photo-card:hover {
+            transform: translateY(-2px);
+            border-color: rgba(140, 74, 99, 0.65);
+        }
+
+        .photo-card.selected {
+            border-color: #8c4a63;
+            box-shadow: 0 0 0 3px rgba(140, 74, 99, 0.22);
+            background: rgba(255, 242, 248, 0.96);
+        }
+
+        .photo-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.8rem;
+            font-weight: 800;
+            color: #8c4a63;
+            padding: 0 2px;
+        }
+
+        .photo-thumb-wrap {
+            width: 100%;
+            aspect-ratio: 4 / 3;
+            border-radius: 14px;
+            overflow: hidden;
+            background: rgba(242, 224, 233, 0.55);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .photo-thumb {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+            user-select: none;
+        }
+
+        .move-controls {
+            display: flex;
+            justify-content: space-between;
+            gap: 6px;
+        }
+
+        .move-btn {
+            flex: 1;
+            padding: 5px 0;
+            border-radius: 10px;
+            border: 1px solid rgba(176, 112, 137, 0.35);
+            background: rgba(255, 255, 255, 0.85);
+            color: #8c4a63;
+            font-family: 'Nunito', sans-serif;
+            font-size: 0.82rem;
+            font-weight: 800;
+            cursor: pointer;
+            transition: background 0.15s ease;
+        }
+
+        .move-btn:hover:not(:disabled) {
+            background: #fff;
+        }
+
+        .move-btn:disabled {
+            opacity: 0.35;
+            cursor: default;
+        }
+
+        .actions-row {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 12px;
+            margin-top: 4px;
+        }
+
+        .victory-banner {
+            display: none;
+            margin-top: 22px;
+            max-width: 720px;
+            width: 100%;
+            text-align: center;
+            background: rgba(255, 255, 255, 0.88);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border-radius: 28px;
+            padding: 26px 30px;
+            border: 1px solid rgba(255, 255, 255, 0.92);
+            box-shadow: 0 8px 32px rgba(180, 130, 150, 0.22);
+            z-index: 15;
+        }
+
+        .victory-banner.show {
+            display: block;
+            animation: popIn 0.4s ease;
+        }
+
+        @keyframes popIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .victory-banner h2 {
+            font-family: 'Great Vibes', cursive;
+            font-size: 2.9rem;
+            font-weight: 400;
+            color: #8c4a63;
+            margin-bottom: 8px;
+        }
+
+        .victory-banner p {
+            font-size: 1.05rem;
+            font-weight: 700;
+            color: #6d535e;
+            line-height: 1.6;
+        }
+
+        @media (max-width: 520px) {
+            .photos-grid {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="top-bar">
+        <a href="index.html" class="back-btn">← Volver al calendario</a>
+        <button type="button" class="action-btn" id="shuffleBtn">Mezclar</button>
+    </div>
+
+    <header>
+        <h1>Día 10</h1>
+        <p class="subtitle">Ordena las fotos de más antigua a más nueva</p>
+    </header>
+
+    <main class="game-card">
+        <div class="hud-bar">
+            <span id="countInfo">Fotos: 7</span>
+            <span id="statusText" class="status-text">Toca dos fotos para intercambiarlas o usa las flechas.</span>
+            <span id="correctInfo">En su sitio: 0 / 7</span>
+        </div>
+
+        <div class="timeline-labels">
+            <span>Más antigua</span>
+            <span>Más nueva</span>
+        </div>
+
+        <section class="photos-grid" id="photosGrid" aria-label="Fotos desordenadas"></section>
+
+        <div class="actions-row">
+            <button type="button" class="action-btn primary" id="checkBtn">Comprobar orden</button>
+            <button type="button" class="action-btn" id="resetOrderBtn">Volver a mezclar</button>
+        </div>
+    </main>
+
+    <section class="victory-banner" id="victoryBanner">
+        <h2>¡Orden perfecto!</h2>
+        <p id="victoryMessage">
+            Has ordenado todos los recuerdos cronológicamente, desde el primero hasta el más reciente.
+        </p>
+    </section>
+
+    <script>
+        // Orden cronológico correcto: de más antigua (índice 0) a más nueva
+        // Añade aquí las fotos restantes en orden cuando me las pases
+        const ORDEN_CORRECTO = [
+            'https://i.imgur.com/D997SI2.jpeg',
+            'https://i.imgur.com/5eRAZPC.jpeg',
+            'https://i.imgur.com/3SkNkqX.jpeg',
+            'https://i.imgur.com/y7K8WjO.jpeg',
+            'https://i.imgur.com/Dn0e5Lt.jpeg',
+            'https://i.imgur.com/HCdFTJ9.jpeg',
+            'https://i.imgur.com/cgPyDS0.jpeg'
+        ];
+
+        const photosGrid = document.getElementById('photosGrid');
+        const countInfo = document.getElementById('countInfo');
+        const statusText = document.getElementById('statusText');
+        const correctInfo = document.getElementById('correctInfo');
+        const shuffleBtn = document.getElementById('shuffleBtn');
+        const resetOrderBtn = document.getElementById('resetOrderBtn');
+        const checkBtn = document.getElementById('checkBtn');
+        const victoryBanner = document.getElementById('victoryBanner');
+
+        // Cada elemento guarda su id original (índice cronológico real) y su url
+        let items = [];
+        let selectedIndex = null;
+
+        function createShuffledItems() {
+            const base = ORDEN_CORRECTO.map((url, idx) => ({
+                id: idx,
+                url
+            }));
+
+            const arr = [...base];
+            for (let i = arr.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [arr[i], arr[j]] = [arr[j], arr[i]];
+            }
+
+            // Evitar que salga ya exactamente ordenado por casualidad
+            if (arr.length > 1 && arr.every((item, idx) => item.id === idx)) {
+                [arr[0], arr[1]] = [arr[1], arr[0]];
+            }
+
+            return arr;
+        }
+
+        function countInPlace() {
+            let ok = 0;
+            items.forEach((item, idx) => {
+                if (item.id === idx) ok++;
+            });
+            return ok;
+        }
+
+        function updateCounters() {
+            countInfo.textContent = `Fotos: ${items.length}`;
+            correctInfo.textContent = `En su sitio: ${countInPlace()} / ${items.length}`;
+        }
+
+        function swapItems(idxA, idxB) {
+            if (idxA === idxB) return;
+            const temp = items[idxA];
+            items[idxA] = items[idxB];
+            items[idxB] = temp;
+            victoryBanner.classList.remove('show');
+            renderGrid();
+            updateCounters();
+        }
+
+        function moveItem(idx, delta) {
+            const target = idx + delta;
+            if (target < 0 || target >= items.length) return;
+            swapItems(idx, target);
+            selectedIndex = null;
+            statusText.textContent = 'Posición actualizada. Pulsa «Comprobar orden» cuando termines.';
+        }
+
+        function renderGrid() {
+            photosGrid.innerHTML = '';
+
+            items.forEach((item, idx) => {
+                const card = document.createElement('div');
+                card.className = 'photo-card';
+                if (selectedIndex === idx) {
+                    card.classList.add('selected');
+                }
+
+                const top = document.createElement('div');
+                top.className = 'photo-top';
+                top.innerHTML = `<span>#${idx + 1}</span><span>${selectedIndex === idx ? 'Seleccionada' : ''}</span>`;
+
+                const thumbWrap = document.createElement('div');
+                thumbWrap.className = 'photo-thumb-wrap';
+
+                const img = document.createElement('img');
+                img.className = 'photo-thumb';
+                img.src = item.url;
+                img.alt = `Recuerdo ${item.id + 1}`;
+                img.draggable = false;
+
+                thumbWrap.appendChild(img);
+
+                const controls = document.createElement('div');
+                controls.className = 'move-controls';
+
+                const leftBtn = document.createElement('button');
+                leftBtn.type = 'button';
+                leftBtn.className = 'move-btn';
+                leftBtn.textContent = '←';
+                leftBtn.disabled = idx === 0;
+                leftBtn.title = 'Mover hacia más antigua';
+                leftBtn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    moveItem(idx, -1);
+                });
+
+                const rightBtn = document.createElement('button');
+                rightBtn.type = 'button';
+                rightBtn.className = 'move-btn';
+                rightBtn.textContent = '→';
+                rightBtn.disabled = idx === items.length - 1;
+                rightBtn.title = 'Mover hacia más nueva';
+                rightBtn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    moveItem(idx, 1);
+                });
+
+                controls.appendChild(leftBtn);
+                controls.appendChild(rightBtn);
+
+                card.addEventListener('click', () => {
+                    if (selectedIndex === null) {
+                        selectedIndex = idx;
+                        statusText.textContent = `Foto #${idx + 1} seleccionada. Toca otra para intercambiarlas.`;
+                        renderGrid();
+                    } else if (selectedIndex === idx) {
+                        selectedIndex = null;
+                        statusText.textContent = 'Selección cancelada.';
+                        renderGrid();
+                    } else {
+                        swapItems(selectedIndex, idx);
+                        selectedIndex = null;
+                        statusText.textContent = 'Fotos intercambiadas. Pulsa «Comprobar orden» cuando quieras.';
+                    }
+                });
+
+                card.appendChild(top);
+                card.appendChild(thumbWrap);
+                card.appendChild(controls);
+                photosGrid.appendChild(card);
+            });
+        }
+
+        function checkOrder() {
+            const allCorrect = items.every((item, idx) => item.id === idx);
+            updateCounters();
+
+            if (allCorrect) {
+                statusText.textContent = '¡Todas las fotos están en el orden cronológico correcto!';
+                victoryBanner.classList.add('show');
+                victoryBanner.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            } else {
+                const ok = countInPlace();
+                statusText.textContent = `Aún no está del todo bien (${ok} de ${items.length} en su posición). Sigue probando.`;
+                victoryBanner.classList.remove('show');
+            }
+        }
+
+        function resetGame() {
+            selectedIndex = null;
+            items = createShuffledItems();
+            victoryBanner.classList.remove('show');
+            statusText.textContent = 'Fotos mezcladas. Ordénalas de más antigua a más nueva.';
+            renderGrid();
+            updateCounters();
+        }
+
+        shuffleBtn.addEventListener('click', resetGame);
+        resetOrderBtn.addEventListener('click', resetGame);
+        checkBtn.addEventListener('click', checkOrder);
+
+        resetGame();
+    </script>
+</body>
+</html>
