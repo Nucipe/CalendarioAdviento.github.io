@@ -1,0 +1,726 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Día 11 · Calendario de Adviento</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Nunito', sans-serif;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 26px 18px 64px;
+            background-image: linear-gradient(rgba(255, 248, 250, 0.28), rgba(255, 248, 250, 0.28)), url('https://i.imgur.com/8JcTmpY.png');
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            color: #4a3b42;
+            overflow-x: hidden;
+        }
+
+        .top-bar {
+            width: 100%;
+            max-width: 1040px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 14px;
+            z-index: 20;
+        }
+
+        .back-btn, .reset-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            text-decoration: none;
+            color: #8c4a63;
+            background: rgba(255, 255, 255, 0.72);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            padding: 10px 18px;
+            border-radius: 50px;
+            font-weight: 700;
+            font-size: 0.92rem;
+            border: 1px solid rgba(255, 255, 255, 0.8);
+            box-shadow: 0 8px 32px rgba(180, 130, 150, 0.15);
+            cursor: pointer;
+            font-family: 'Nunito', sans-serif;
+            transition: transform 0.2s ease, background 0.2s ease;
+        }
+
+        .back-btn:hover, .reset-btn:hover {
+            transform: translateY(-2px);
+            background: rgba(255, 255, 255, 0.88);
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 20px;
+            background: rgba(255, 255, 255, 0.72);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            padding: 18px 34px;
+            border-radius: 28px;
+            box-shadow: 0 8px 32px rgba(180, 130, 150, 0.15);
+            border: 1px solid rgba(255, 255, 255, 0.8);
+            max-width: 620px;
+            width: 100%;
+            z-index: 10;
+        }
+
+        h1 {
+            font-family: 'Great Vibes', cursive;
+            font-size: clamp(2.8rem, 6vw, 4.1rem);
+            font-weight: 400;
+            color: #8c4a63;
+            line-height: 1.1;
+            margin-bottom: 4px;
+            text-shadow: 1px 1px 2px rgba(255, 255, 255, 0.8);
+        }
+
+        .subtitle {
+            font-size: clamp(0.92rem, 2.3vw, 1.08rem);
+            font-weight: 600;
+            color: #6d535e;
+        }
+
+        .game-card {
+            width: 100%;
+            max-width: 760px;
+            background: rgba(255, 255, 255, 0.72);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            border-radius: 30px;
+            padding: 24px 20px 28px;
+            border: 1px solid rgba(255, 255, 255, 0.8);
+            box-shadow: 0 8px 32px rgba(180, 130, 150, 0.15);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 18px;
+            z-index: 5;
+        }
+
+        .hud-bar {
+            width: 100%;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            padding: 12px 18px;
+            border-radius: 20px;
+            background: rgba(255, 248, 250, 0.72);
+            border: 1px solid rgba(176, 112, 137, 0.25);
+            font-size: 0.92rem;
+            font-weight: 700;
+            color: #6d535e;
+        }
+
+        .status-text {
+            color: #8c4a63;
+            font-weight: 800;
+        }
+
+        .maze-wrapper {
+            position: relative;
+            padding: 16px 16px 32px;
+            border-radius: 24px;
+            background: #ffffff;
+            border: 1.5px solid rgba(176, 112, 137, 0.3);
+            box-shadow: inset 0 0 18px rgba(140, 74, 99, 0.06);
+        }
+
+        .maze-board {
+            position: relative;
+            display: grid;
+            grid-template-columns: repeat(17, 28px);
+            grid-template-rows: repeat(17, 28px);
+            background: #f9c5d5;
+        }
+
+        .maze-cell {
+            width: 28px;
+            height: 28px;
+            background: #f9c5d5;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            user-select: none;
+            transition: background-color 0.12s ease;
+        }
+
+        .maze-cell.wall-top { border-top: 2.5px solid #111111; }
+        .maze-cell.wall-right { border-right: 2.5px solid #111111; }
+        .maze-cell.wall-bottom { border-bottom: 2.5px solid #111111; }
+        .maze-cell.wall-left { border-left: 2.5px solid #111111; }
+
+        .maze-cell.island {
+            background: #ffffff;
+        }
+
+        .maze-cell.center-area {
+            background: transparent;
+            z-index: 3;
+        }
+
+        .maze-cell.visited:not(.island):not(.center-area) {
+            background: #f39eb9;
+        }
+
+        /* Círculo central idéntico al de la imagen */
+        .center-circle-overlay {
+            position: absolute;
+            top: calc(6 * 28px);
+            left: calc(6 * 28px);
+            width: calc(5 * 28px);
+            height: calc(5 * 28px);
+            border-radius: 50%;
+            background: #ffffff;
+            border: 2.5px solid #111111;
+            pointer-events: none;
+            z-index: 2;
+            display: flex;
+            align-items: flex-end;
+            justify-content: center;
+            padding-bottom: 4px;
+        }
+
+        .center-circle-overlay::after {
+            content: '↓';
+            color: #f49bb7;
+            font-size: 1.25rem;
+            font-weight: 800;
+            line-height: 1;
+        }
+
+        /* Flecha rosa inferior de entrada como en la imagen */
+        .bottom-arrow {
+            position: absolute;
+            bottom: 4px;
+            left: 50%;
+            transform: translateX(-50%);
+            color: #f49bb7;
+            font-size: 1.35rem;
+            font-weight: 800;
+            line-height: 1;
+            pointer-events: none;
+            user-select: none;
+        }
+
+        .token-badge {
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 4;
+            transition: transform 0.12s ease;
+        }
+
+        .token-badge svg {
+            width: 18px;
+            height: 18px;
+        }
+
+        .token-player {
+            background: rgba(232, 242, 255, 0.98);
+            border: 1.5px solid #5a7fa6;
+            box-shadow: 0 2px 6px rgba(54, 85, 117, 0.25);
+        }
+
+        .token-goal {
+            background: rgba(255, 234, 244, 0.98);
+            border: 1.5px solid #8c4a63;
+        }
+
+        .token-together {
+            background: rgba(255, 224, 238, 0.98);
+            border: 2px solid #8c4a63;
+            transform: scale(1.18);
+        }
+
+        .dpad {
+            display: grid;
+            grid-template-columns: repeat(3, 56px);
+            grid-template-rows: repeat(3, 52px);
+            gap: 8px;
+            margin-top: 2px;
+        }
+
+        .dir-btn {
+            width: 56px;
+            height: 52px;
+            border-radius: 16px;
+            border: 1.5px solid rgba(176, 112, 137, 0.45);
+            background: rgba(255, 255, 255, 0.85);
+            color: #8c4a63;
+            font-family: 'Nunito', sans-serif;
+            font-size: 1.25rem;
+            font-weight: 800;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 6px 18px rgba(180, 130, 150, 0.15);
+            user-select: none;
+            -webkit-user-select: none;
+            touch-action: manipulation;
+            transition: transform 0.14s ease, background 0.16s ease, border-color 0.16s ease;
+        }
+
+        .dir-btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            background: #ffffff;
+            border-color: #8c4a63;
+        }
+
+        .dir-btn:active:not(:disabled) {
+            transform: scale(0.95);
+            background: #8c4a63;
+            color: #fff8fa;
+        }
+
+        .dir-btn:disabled {
+            opacity: 0.45;
+            cursor: default;
+        }
+
+        .dir-up { grid-column: 2; grid-row: 1; }
+        .dir-left { grid-column: 1; grid-row: 2; }
+        .dir-center { grid-column: 2; grid-row: 2; pointer-events: none; opacity: 0.35; }
+        .dir-right { grid-column: 3; grid-row: 2; }
+        .dir-down { grid-column: 2; grid-row: 3; }
+
+        .victory-banner {
+            display: none;
+            margin-top: 22px;
+            max-width: 720px;
+            width: 100%;
+            text-align: center;
+            background: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border-radius: 28px;
+            padding: 26px 30px;
+            border: 1px solid rgba(255, 255, 255, 0.95);
+            box-shadow: 0 8px 32px rgba(180, 130, 150, 0.24);
+            z-index: 15;
+        }
+
+        .victory-banner.show {
+            display: block;
+            animation: popIn 0.4s ease;
+        }
+
+        @keyframes popIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .victory-banner h2 {
+            font-family: 'Great Vibes', cursive;
+            font-size: 3rem;
+            font-weight: 400;
+            color: #8c4a63;
+            margin-bottom: 8px;
+        }
+
+        .victory-banner p {
+            font-size: 1.06rem;
+            font-weight: 700;
+            color: #6d535e;
+            line-height: 1.6;
+        }
+
+        @media (max-width: 600px) {
+            .maze-wrapper {
+                padding: 10px 10px 26px;
+            }
+            .maze-board {
+                grid-template-columns: repeat(17, 18px);
+                grid-template-rows: repeat(17, 18px);
+            }
+            .maze-cell {
+                width: 18px;
+                height: 18px;
+            }
+            .maze-cell.wall-top { border-top-width: 2px; }
+            .maze-cell.wall-right { border-right-width: 2px; }
+            .maze-cell.wall-bottom { border-bottom-width: 2px; }
+            .maze-cell.wall-left { border-left-width: 2px; }
+
+            .center-circle-overlay {
+                top: calc(6 * 18px);
+                left: calc(6 * 18px);
+                width: calc(5 * 18px);
+                height: calc(5 * 18px);
+                border-width: 2px;
+            }
+            .center-circle-overlay::after {
+                font-size: 0.95rem;
+            }
+            .token-badge {
+                width: 15px;
+                height: 15px;
+            }
+            .token-badge svg {
+                width: 12px;
+                height: 12px;
+            }
+            .dpad {
+                grid-template-columns: repeat(3, 52px);
+                grid-template-rows: repeat(3, 48px);
+                gap: 6px;
+            }
+            .dir-btn {
+                width: 52px;
+                height: 48px;
+                border-radius: 14px;
+                font-size: 1.15rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="top-bar">
+        <a href="index.html" class="back-btn">← Volver al calendario</a>
+        <button type="button" class="reset-btn" id="resetBtn">Reiniciar</button>
+    </div>
+
+    <header>
+        <h1>Día 11</h1>
+        <p class="subtitle">Guía el icono hasta el centro del laberinto</p>
+    </header>
+
+    <main class="game-card">
+        <div class="hud-bar">
+            <span id="stepsCounter">Pasos: 0</span>
+            <span id="statusText" class="status-text">Usa las flechas para llegar hasta el centro.</span>
+            <span id="centerInfo">Meta: centro</span>
+        </div>
+
+        <div class="maze-wrapper">
+            <div class="maze-board" id="mazeBoard" role="grid" aria-label="Laberinto"></div>
+            <div class="bottom-arrow" aria-hidden="true">↓</div>
+        </div>
+
+        <div class="dpad" aria-label="Controles de movimiento">
+            <button type="button" class="dir-btn dir-up" id="btnUp" aria-label="Mover arriba">↑</button>
+            <button type="button" class="dir-btn dir-left" id="btnLeft" aria-label="Mover a la izquierda">←</button>
+            <div class="dir-btn dir-center" aria-hidden="true">·</div>
+            <button type="button" class="dir-btn dir-right" id="btnRight" aria-label="Mover a la derecha">→</button>
+            <button type="button" class="dir-btn dir-down" id="btnDown" aria-label="Mover abajo">↓</button>
+        </div>
+    </main>
+
+    <section class="victory-banner" id="victoryBanner">
+        <h2>¡Lo lograste!</h2>
+        <p id="victoryMessage">
+            sabia que ibas a poder encontrarme perfectamente, cosas mas dificiles has hecho por estar juntos
+        </p>
+    </section>
+
+    <script>
+        const ROWS = 17;
+        const COLS = 17;
+
+        // Paredes horizontales H_WALLS[r][c] (18 filas x 17 cols): 1 = pared encima de (r, c)
+        const H_WALLS = [
+            [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1], // 0 (borde superior)
+            [0,0,1,1,1,0,1,0,0,1,0,0,1,1,1,0,0], // 1
+            [0,0,0,1,0,0,1,0,0,1,0,0,0,1,0,0,0], // 2
+            [0,0,1,0,1,1,0,1,1,0,1,0,1,0,1,0,0], // 3
+            [0,0,0,1,0,0,1,0,0,1,0,0,0,1,0,0,0], // 4
+            [0,0,1,0,1,0,0,1,1,0,1,0,1,0,1,1,0], // 5
+            [0,1,0,1,0,0,1,1,1,1,1,0,0,1,0,0,1], // 6 (techo del círculo central)
+            [1,0,1,1,0,0,0,0,0,0,0,0,0,1,1,0,0], // 7
+            [0,0,0,1,1,0,0,0,0,0,0,0,1,1,0,0,1], // 8
+            [0,1,0,1,1,0,0,0,0,0,0,0,1,1,0,1,0], // 9
+            [0,0,1,0,1,0,0,0,0,0,0,0,1,0,1,0,0], // 10
+            [1,0,1,1,0,0,1,1,0,1,1,0,0,1,1,0,1], // 11 (suelo del círculo central, abierto en col 8)
+            [0,0,1,0,1,0,1,0,0,0,0,0,1,0,1,0,0], // 12
+            [0,1,0,0,1,1,0,0,1,1,0,0,0,0,0,1,0], // 13
+            [1,0,0,0,0,1,1,0,1,0,1,1,1,1,0,0,0], // 14
+            [0,0,1,1,1,0,1,0,0,1,0,0,1,1,1,0,0], // 15
+            [0,0,0,0,0,1,0,1,0,0,1,1,0,0,0,0,0], // 16
+            [1,1,1,1,1,1,1,1,0,1,1,1,1,1,1,1,1]  // 17 (borde inferior, entrada abierta en col 8)
+        ];
+
+        // Paredes verticales V_WALLS[r][c] (17 filas x 18 cols): 1 = pared a la izquierda de (r, c)
+        const V_WALLS = [
+            [1,1,0,0,0,0,0,0,0,0,0,0,1,0,0,0,1,1], // 0
+            [1,1,1,0,0,1,0,1,1,0,1,0,1,0,0,1,1,1], // 1
+            [1,1,1,0,0,1,0,1,0,1,1,0,1,0,0,1,1,1], // 2
+            [1,1,1,1,0,0,1,0,1,0,1,0,0,1,1,1,1,1], // 3
+            [1,1,1,1,1,0,0,1,0,1,0,0,0,1,1,1,1,1], // 4
+            [1,0,0,0,0,0,1,0,0,0,1,0,1,0,1,0,1,1], // 5
+            [1,1,0,1,0,1,1,0,0,0,0,1,0,0,0,0,0,1], // 6
+            [1,1,1,1,1,1,1,0,0,0,0,1,1,1,1,0,1,1], // 7
+            [1,0,1,1,0,1,1,0,0,0,0,1,1,0,1,0,0,1], // 8
+            [1,1,1,1,1,1,1,0,0,0,0,1,1,1,1,0,1,1], // 9
+            [1,0,0,1,0,1,1,0,0,0,0,1,1,0,0,0,0,1], // 10
+            [1,1,0,0,0,0,1,1,1,1,0,1,0,0,1,0,1,1], // 11
+            [1,1,1,1,1,0,1,1,1,0,0,0,1,0,1,1,1,1], // 12
+            [1,1,1,1,0,0,0,0,1,1,1,0,0,0,1,1,1,1], // 13
+            [1,0,1,0,0,1,0,1,0,1,0,1,0,1,1,0,1,1], // 14
+            [1,1,1,0,0,1,0,1,0,1,0,1,1,0,0,1,1,1], // 15
+            [1,0,1,0,1,0,0,1,0,1,0,0,1,0,1,0,0,1]  // 16
+        ];
+
+        // Bloques blancos interiores fieles a la imagen
+        const WHITE_ISLANDS = new Set([
+            // L superior izquierda
+            '1,2', '1,3', '1,4', '2,2',
+            // L superior derecha
+            '1,12', '1,13', '1,14', '2,14',
+            // Bloque medio izquierda
+            '7,2', '8,1', '8,2', '9,2',
+            // Bloque medio derecha
+            '7,14', '8,14', '8,15', '9,14',
+            // L inferior izquierda
+            '14,2', '15,2', '15,3', '15,4',
+            // L inferior derecha
+            '14,14', '15,12', '15,13', '15,14'
+        ]);
+
+        const START_POS = { r: 16, c: 8 };
+        const GOAL_POS = { r: 8, c: 8 };
+
+        function isCenterCell(r, c) {
+            return r >= 6 && r <= 10 && c >= 6 && c <= 10;
+        }
+
+        const mazeBoard = document.getElementById('mazeBoard');
+        const stepsCounter = document.getElementById('stepsCounter');
+        const statusText = document.getElementById('statusText');
+        const victoryBanner = document.getElementById('victoryBanner');
+        const resetBtn = document.getElementById('resetBtn');
+
+        const btnUp = document.getElementById('btnUp');
+        const btnDown = document.getElementById('btnDown');
+        const btnLeft = document.getElementById('btnLeft');
+        const btnRight = document.getElementById('btnRight');
+
+        const BOY_ICON_SVG = `
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <circle cx="12" cy="8" r="4.5" fill="#5a7fa6" stroke="#365575" stroke-width="1.4"/>
+                <path d="M6.5 20C6.5 16.4 9 14.2 12 14.2C15 14.2 17.5 16.4 17.5 20" fill="#5a7fa6" stroke="#365575" stroke-width="1.4" stroke-linecap="round"/>
+                <circle cx="10.4" cy="7.6" r="0.9" fill="#ffffff"/>
+                <circle cx="13.6" cy="7.6" r="0.9" fill="#ffffff"/>
+            </svg>
+        `;
+
+        const GIRL_ICON_SVG = `
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <circle cx="12" cy="8.2" r="4.4" fill="#d96b94" stroke="#9e3e62" stroke-width="1.4"/>
+                <path d="M7.2 8.2C7.2 5.2 9.4 3.4 12 3.4C14.6 3.4 16.8 5.2 16.8 8.2" stroke="#9e3e62" stroke-width="1.6" stroke-linecap="round"/>
+                <path d="M6.2 20C6.8 16.2 9.1 14.2 12 14.2C14.9 14.2 17.2 16.2 17.8 20Z" fill="#d96b94" stroke="#9e3e62" stroke-width="1.4" stroke-linejoin="round"/>
+                <circle cx="10.5" cy="7.9" r="0.85" fill="#ffffff"/>
+                <circle cx="13.5" cy="7.9" r="0.85" fill="#ffffff"/>
+            </svg>
+        `;
+
+        const TOGETHER_ICON_SVG = `
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M12 20.5C12 20.5 3.5 14.8 3.5 8.8C3.5 6 5.7 3.8 8.3 3.8C10 3.8 11.4 4.8 12 6.1C12.6 4.8 14 3.8 15.7 3.8C18.3 3.8 20.5 6 20.5 8.8C20.5 14.8 12 20.5 12 20.5Z" fill="#e26d93" stroke="#9e3e62" stroke-width="1.5"/>
+            </svg>
+        `;
+
+        let playerPos = { ...START_POS };
+        let visitedSet = new Set([`${START_POS.r},${START_POS.c}`]);
+        let steps = 0;
+        let gameFinished = false;
+        let holdTimer = null;
+        let holdInterval = null;
+
+        function setControlsDisabled(disabled) {
+            btnUp.disabled = disabled;
+            btnDown.disabled = disabled;
+            btnLeft.disabled = disabled;
+            btnRight.disabled = disabled;
+            if (disabled) {
+                stopHoldMove();
+            }
+        }
+
+        function canMove(r, c, dr, dc) {
+            if (dr === -1) return r > 0 && H_WALLS[r][c] === 0;
+            if (dr === 1) return r < ROWS - 1 && H_WALLS[r + 1][c] === 0;
+            if (dc === -1) return c > 0 && V_WALLS[r][c] === 0;
+            if (dc === 1) return c < COLS - 1 && V_WALLS[r][c + 1] === 0;
+            return false;
+        }
+
+        function renderMaze() {
+            mazeBoard.innerHTML = '';
+
+            for (let r = 0; r < ROWS; r++) {
+                for (let c = 0; c < COLS; c++) {
+                    const cellDiv = document.createElement('div');
+                    cellDiv.className = 'maze-cell';
+                    cellDiv.setAttribute('role', 'gridcell');
+
+                    const inCenter = isCenterCell(r, c);
+                    if (inCenter) {
+                        cellDiv.classList.add('center-area');
+                    } else {
+                        if (H_WALLS[r][c] === 1) cellDiv.classList.add('wall-top');
+                        if (V_WALLS[r][c + 1] === 1) cellDiv.classList.add('wall-right');
+                        if (H_WALLS[r + 1][c] === 1) cellDiv.classList.add('wall-bottom');
+                        if (V_WALLS[r][c] === 1) cellDiv.classList.add('wall-left');
+                    }
+
+                    if (WHITE_ISLANDS.has(`${r},${c}`)) {
+                        cellDiv.classList.add('island');
+                    } else if (visitedSet.has(`${r},${c}`) && !inCenter) {
+                        cellDiv.classList.add('visited');
+                    }
+
+                    const isPlayer = playerPos.r === r && playerPos.c === c;
+                    const isGoal = GOAL_POS.r === r && GOAL_POS.c === c;
+
+                    if (isPlayer && isCenterCell(playerPos.r, playerPos.c)) {
+                        cellDiv.innerHTML = `<div class="token-badge token-together">${TOGETHER_ICON_SVG}</div>`;
+                    } else if (isPlayer) {
+                        cellDiv.innerHTML = `<div class="token-badge token-player">${BOY_ICON_SVG}</div>`;
+                    } else if (isGoal && !gameFinished) {
+                        cellDiv.innerHTML = `<div class="token-badge token-goal">${GIRL_ICON_SVG}</div>`;
+                    }
+
+                    mazeBoard.appendChild(cellDiv);
+                }
+            }
+
+            const circleOverlay = document.createElement('div');
+            circleOverlay.className = 'center-circle-overlay';
+            circleOverlay.setAttribute('aria-hidden', 'true');
+            mazeBoard.appendChild(circleOverlay);
+
+            stepsCounter.textContent = `Pasos: ${steps}`;
+        }
+
+        function movePlayer(dr, dc) {
+            if (gameFinished) return false;
+
+            if (!canMove(playerPos.r, playerPos.c, dr, dc)) {
+                statusText.textContent = 'Ahí hay pared, busca otro camino.';
+                return false;
+            }
+
+            playerPos = { r: playerPos.r + dr, c: playerPos.c + dc };
+            visitedSet.add(`${playerPos.r},${playerPos.c}`);
+            steps++;
+
+            if (isCenterCell(playerPos.r, playerPos.c)) {
+                playerPos = { ...GOAL_POS };
+                gameFinished = true;
+                setControlsDisabled(true);
+                statusText.textContent = '¡Os habéis encontrado en el centro!';
+                renderMaze();
+                victoryBanner.classList.add('show');
+                victoryBanner.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                return false;
+            }
+
+            statusText.textContent = 'Recorriendo el laberinto...';
+            renderMaze();
+            return true;
+        }
+
+        function startHoldMove(dr, dc) {
+            stopHoldMove();
+            if (gameFinished) return;
+            const moved = movePlayer(dr, dc);
+            if (!moved) return;
+
+            holdTimer = setTimeout(() => {
+                holdInterval = setInterval(() => {
+                    const ok = movePlayer(dr, dc);
+                    if (!ok) {
+                        stopHoldMove();
+                    }
+                }, 135);
+            }, 260);
+        }
+
+        function stopHoldMove() {
+            if (holdTimer) {
+                clearTimeout(holdTimer);
+                holdTimer = null;
+            }
+            if (holdInterval) {
+                clearInterval(holdInterval);
+                holdInterval = null;
+            }
+        }
+
+        function bindDirButton(btn, dr, dc) {
+            btn.addEventListener('pointerdown', (e) => {
+                e.preventDefault();
+                startHoldMove(dr, dc);
+            });
+            btn.addEventListener('pointerup', stopHoldMove);
+            btn.addEventListener('pointerleave', stopHoldMove);
+            btn.addEventListener('pointercancel', stopHoldMove);
+        }
+
+        function resetMaze() {
+            stopHoldMove();
+            playerPos = { ...START_POS };
+            visitedSet = new Set([`${START_POS.r},${START_POS.c}`]);
+            steps = 0;
+            gameFinished = false;
+            setControlsDisabled(false);
+            victoryBanner.classList.remove('show');
+            statusText.textContent = 'Usa las flechas para llegar hasta el centro.';
+            renderMaze();
+        }
+
+        bindDirButton(btnUp, -1, 0);
+        bindDirButton(btnDown, 1, 0);
+        bindDirButton(btnLeft, 0, -1);
+        bindDirButton(btnRight, 0, 1);
+
+        window.addEventListener('pointerup', stopHoldMove);
+        resetBtn.addEventListener('click', resetMaze);
+
+        window.addEventListener('keydown', (e) => {
+            if (gameFinished) return;
+            if (e.key === 'ArrowUp') {
+                e.preventDefault();
+                movePlayer(-1, 0);
+            } else if (e.key === 'ArrowDown') {
+                e.preventDefault();
+                movePlayer(1, 0);
+            } else if (e.key === 'ArrowLeft') {
+                e.preventDefault();
+                movePlayer(0, -1);
+            } else if (e.key === 'ArrowRight') {
+                e.preventDefault();
+                movePlayer(0, 1);
+            }
+        });
+
+        resetMaze();
+    </script>
+</body>
+</html>
