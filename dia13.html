@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Día 13 · Calendario de Adviento</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        *, *::before, *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Nunito', sans-serif;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 26px 18px 60px;
+            background-image: linear-gradient(rgba(255, 248, 250, 0.25), rgba(255, 248, 250, 0.25)), url('https://i.imgur.com/8JcTmpY.png');
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            color: #4a3b42;
+            overflow-x: hidden;
+        }
+
+        .top-bar {
+            width: 100%;
+            max-width: 1120px;
+            display: flex;
+            justify-content: flex-start;
+            margin-bottom: 14px;
+            z-index: 20;
+        }
+
+        .back-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            text-decoration: none;
+            color: #8c4a63;
+            background: rgba(255, 255, 255, 0.72);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            padding: 10px 18px;
+            border-radius: 50px;
+            font-weight: 700;
+            font-size: 0.92rem;
+            border: 1px solid rgba(255, 255, 255, 0.8);
+            box-shadow: 0 8px 32px rgba(180, 130, 150, 0.15);
+            transition: transform 0.2s ease, background 0.2s ease;
+        }
+
+        .back-btn:hover {
+            transform: translateY(-2px);
+            background: rgba(255, 255, 255, 0.88);
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 20px;
+            background: rgba(255, 255, 255, 0.72);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            padding: 20px 36px;
+            border-radius: 28px;
+            box-shadow: 0 8px 32px rgba(180, 130, 150, 0.15);
+            border: 1px solid rgba(255, 255, 255, 0.8);
+            max-width: 650px;
+            width: 100%;
+            z-index: 10;
+        }
+
+        h1 {
+            font-family: 'Great Vibes', cursive;
+            font-size: clamp(2.8rem, 6vw, 4.2rem);
+            font-weight: 400;
+            color: #8c4a63;
+            line-height: 1.1;
+            margin-bottom: 6px;
+            text-shadow: 1px 1px 2px rgba(255, 255, 255, 0.8);
+        }
+
+        .subtitle {
+            font-family: 'Nunito', sans-serif;
+            font-size: clamp(0.95rem, 2.5vw, 1.15rem);
+            font-weight: 600;
+            color: #6d535e;
+            letter-spacing: 0.3px;
+        }
+
+        .controls-bar {
+            width: 100%;
+            max-width: 1120px;
+            background: rgba(255, 255, 255, 0.72);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            padding: 14px 22px;
+            border-radius: 24px;
+            box-shadow: 0 8px 32px rgba(180, 130, 150, 0.15);
+            border: 1px solid rgba(255, 255, 255, 0.8);
+            margin-bottom: 20px;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            font-size: 0.92rem;
+            font-weight: 700;
+            color: #6d535e;
+            z-index: 10;
+        }
+
+        .status-msg {
+            color: #8c4a63;
+            font-weight: 700;
+        }
+
+        .actions-group {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .lives {
+            font-size: 1.05rem;
+            letter-spacing: 2px;
+            margin-right: 6px;
+        }
+
+        .btn {
+            padding: 9px 16px;
+            border-radius: 16px;
+            border: 1.5px solid rgba(176, 112, 137, 0.45);
+            background: rgba(255, 255, 255, 0.78);
+            color: #8c4a63;
+            font-family: 'Nunito', sans-serif;
+            font-size: 0.88rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: transform 0.18s ease, background 0.2s ease, border-color 0.2s ease;
+        }
+
+        .btn:hover {
+            background: rgba(255, 255, 255, 0.94);
+            transform: translateY(-2px);
+        }
+
+        .btn:active {
+            transform: scale(0.97);
+        }
+
+        .btn.primary {
+            background: #8c4a63;
+            color: #ffffff;
+            border-color: #8c4a63;
+            font-size: 1.05rem;
+            padding: 12px 30px;
+            border-radius: 50px;
+        }
+
+        .btn.primary:hover {
+            background: #7a3e56;
+        }
+
+        .workspace-card {
+            width: 100%;
+            max-width: 560px;
+            background: rgba(255, 255, 255, 0.72);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            border-radius: 28px;
+            padding: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.8);
+            box-shadow: 0 8px 32px rgba(180, 130, 150, 0.15);
+            z-index: 5;
+        }
+
+        .canvas-frame {
+            position: relative;
+            width: 100%;
+            aspect-ratio: 3 / 4;
+            border-radius: 20px;
+            overflow: hidden;
+            background: rgba(255, 252, 253, 0.92);
+            border: 2px dashed rgba(176, 112, 137, 0.55);
+            box-shadow: inset 0 0 24px rgba(140, 74, 99, 0.1);
+        }
+
+        #gameCanvas {
+            width: 100%;
+            height: 100%;
+            display: block;
+            touch-action: none;
+            cursor: grab;
+        }
+
+        .overlay {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 14px;
+            padding: 22px;
+            text-align: center;
+            background: rgba(255, 248, 250, 0.82);
+            backdrop-filter: blur(4px);
+            -webkit-backdrop-filter: blur(4px);
+        }
+
+        .overlay h2 {
+            font-family: 'Great Vibes', cursive;
+            font-size: 2.6rem;
+            font-weight: 400;
+            color: #8c4a63;
+            line-height: 1.1;
+        }
+
+        .overlay p {
+            font-size: 1rem;
+            font-weight: 700;
+            color: #6d535e;
+            line-height: 1.6;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .victory-banner {
+            display: none;
+            margin-top: 22px;
+            max-width: 680px;
+            width: 100%;
+            text-align: center;
+            background: rgba(255, 255, 255, 0.86);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border-radius: 28px;
+            padding: 26px 30px;
+            border: 1px solid rgba(255, 255, 255, 0.92);
+            box-shadow: 0 8px 32px rgba(180, 130, 150, 0.22);
+            z-index: 15;
+        }
+
+        .victory-banner.show {
+            display: block;
+        }
+
+        .victory-banner h2 {
+            font-family: 'Great Vibes', cursive;
+            font-size: 2.8rem;
+            font-weight: 400;
+            color: #8c4a63;
+            margin-bottom: 8px;
+        }
+
+        .victory-banner p {
+            font-size: 1.02rem;
+            font-weight: 700;
+            color: #6d535e;
+            line-height: 1.5;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="top-bar">
+        <a href="index.html" class="back-btn">← Volver al calendario</a>
+    </div>
+
+    <header>
+        <h1>Día 13</h1>
+        <p class="subtitle">Diciembre a tu lado, 24 días haciéndote sonreír</p>
+    </header>
+
+    <section class="controls-bar">
+        <span id="progressText">Corazones: 0 / 100</span>
+        <span id="statusMsg" class="status-msg">Mueve la cesta con el dedo o con ← →.</span>
+        <div class="actions-group">
+            <span id="lives" class="lives">❤️❤️❤️</span>
+            <button type="button" id="resetBtn" class="btn">Reiniciar</button>
+        </div>
+    </section>
+
+    <main class="workspace-card">
+        <div class="canvas-frame">
+            <canvas id="gameCanvas"></canvas>
+
+            <div class="overlay" id="overlay">
+                <h2 id="overlayTitle">Atrapa los corazones</h2>
+                <p id="overlayMsg">Mueve la cesta con ← → o arrastrando el dedo.<br>💖 +1 &nbsp;·&nbsp; ⭐ +5 y cámara lenta<br>💣 te quita una vida</p>
+                <button type="button" id="playBtn" class="btn primary">¡Jugar!</button>
+            </div>
+        </div>
+    </main>
+
+    <section class="victory-banner" id="victoryBanner">
+        <h2>¡lo lograste!!</h2>
+        <p id="victoryMessage"></p>
+    </section>
+
+    <script>
+        // ==========================================
+        // CONFIGURACIÓN DEL DÍA 13 (EDITA TU MENSAJE AQUÍ)
+        // ==========================================
+        const MENSAJE_COMPLETADO = 'cada corazón que has atrapado es un besito mío para ti';
+        const OBJETIVO = 100;
+        const STORAGE_KEY = 'adviento_dia13_corazones_v1';
+
+        const W = 360, H = 480;
+
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+        const overlay = document.getElementById('overlay');
+        const overlayTitle = document.getElementById('overlayTitle');
+        const overlayMsg = document.getElementById('overlayMsg');
+        const playBtn = document.getElementById('playBtn');
+        const resetBtn = document.getElementById('resetBtn');
+        const progressText = document.getElementById('progressText');
+        const statusMsg = document.getElementById('statusMsg');
+        const livesEl = document.getElementById('lives');
+        const victoryBanner = document.getElementById('victoryBanner');
+        const victoryMessage = document.getElementById('victoryMessage');
+
+        const INTRO_HTML = 'Mueve la cesta con ← → o arrastrando el dedo.<br>💖 +1 &nbsp;·&nbsp; ⭐ +5 y cámara lenta<br>💣 te quita una vida';
+
+        let state = 'menu';
+        let basket, items, score, lives, spawnTimer, slowTimer;
+        let keyLeft = false, keyRight = false;
+        let pointerActive = false, pointerX = W / 2;
+        let lastTime = 0;
+        let scaleX = 1, scaleY = 1;
+        let yaCompletado = false;
+
+        function guardarCompletado() {
+            try { localStorage.setItem(STORAGE_KEY, JSON.stringify({ completado: true })); } catch (_) {}
+        }
+
+        function cargarCompletado() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (raw && JSON.parse(raw).completado) return true;
+            } catch (_) {}
+            return false;
+        }
+
+        function mostrarVictoria() {
+            victoryMessage.textContent = MENSAJE_COMPLETADO;
+            victoryBanner.classList.add('show');
+        }
+
+        function reset() {
+            basket = { x: W / 2, w: 80 };
+            items = [];
+            score = 0;
+            lives = 3;
+            spawnTimer = 0;
+            slowTimer = 0;
+            pointerActive = false;
+            updateHud();
+        }
+
+        function updateHud() {
+            progressText.textContent = `Corazones: ${Math.min(score, OBJETIVO)} / ${OBJETIVO}`;
+            livesEl.textContent = '❤️'.repeat(lives) + '🖤'.repeat(3 - lives);
+        }
+
+        function spawn() {
+            const r = Math.random();
+            const type = r < 0.70 ? 'heart' : r < 0.85 ? 'star' : 'bomb';
+            const emoji = type === 'heart' ? ['❤️', '💖', '💗', '💕'][Math.floor(Math.random() * 4)]
+                        : type === 'star' ? '⭐' : '💣';
+            items.push({
+                type, emoji,
+                x: 24 + Math.random() * (W - 48),
+                y: -20,
+                speed: 1.6 + Math.min(score * 0.06, 4) + Math.random() * 0.8
+            });
+        }
+
+        function update(dt) {
+            if (keyLeft) basket.x -= 7 * dt;
+            if (keyRight) basket.x += 7 * dt;
+            if (pointerActive) basket.x += (pointerX - basket.x) * Math.min(1, 0.25 * dt);
+            basket.x = Math.max(basket.w / 2, Math.min(W - basket.w / 2, basket.x));
+
+            spawnTimer -= dt;
+            if (spawnTimer <= 0) {
+                spawn();
+                spawnTimer = Math.max(22, 60 - score * 0.7) + Math.random() * 15;
+            }
+
+            const mul = slowTimer > 0 ? 0.4 : 1;
+            if (slowTimer > 0) slowTimer -= dt;
+
+            for (const it of items) {
+                it.y += it.speed * mul * dt;
+
+                const inBasketX = Math.abs(it.x - basket.x) < basket.w / 2 + 8;
+                const inBasketY = it.y > H - 60 && it.y < H - 25;
+                if (inBasketX && inBasketY) {
+                    it.done = true;
+                    if (it.type === 'heart') score += 1;
+                    if (it.type === 'star') { score += 5; slowTimer = 180; }
+                    if (it.type === 'bomb') {
+                        lives--;
+                        statusMsg.textContent = 'Uy, una bomba. ¡Ten cuidado!';
+                        if (lives <= 0) { updateHud(); perder(); return; }
+                    }
+                    if (it.type !== 'bomb') {
+                        statusMsg.textContent = it.type === 'star' ? '¡Estrella! Cámara lenta.' : '¡Qué bien!';
+                    }
+                    if (score >= OBJETIVO) { updateHud(); ganar(); return; }
+                }
+            }
+            items = items.filter(it => !it.done && it.y < H + 30);
+            updateHud();
+        }
+
+        function draw() {
+            ctx.setTransform(scaleX, 0, 0, scaleY, 0, 0);
+            ctx.clearRect(0, 0, W, H);
+
+            ctx.font = '44px serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText('🧺', basket.x, H - 36);
+
+            ctx.font = '30px serif';
+            for (const it of items) ctx.fillText(it.emoji, it.x, it.y);
+
+            if (slowTimer > 0) {
+                ctx.font = '800 16px Nunito, sans-serif';
+                ctx.fillStyle = '#8c4a63';
+                ctx.fillText('⏳ cámara lenta', W / 2, 18);
+            }
+        }
+
+        function loop(t) {
+            if (state !== 'play') return;
+            const dt = Math.min((t - lastTime) / 16.667, 3);
+            lastTime = t;
+            update(dt);
+            if (state === 'play') {
+                draw();
+                requestAnimationFrame(loop);
+            }
+        }
+
+        function startGame() {
+            reset();
+            state = 'play';
+            overlay.classList.add('hidden');
+            statusMsg.textContent = `Atrapa ${OBJETIVO} corazones sin quedarte sin vidas.`;
+            lastTime = performance.now();
+            draw();
+            requestAnimationFrame(loop);
+        }
+
+        function perder() {
+            state = 'over';
+            draw();
+            overlayTitle.textContent = 'casi casi...';
+            overlayMsg.innerHTML = `Has atrapado <b>${score}</b> de ${OBJETIVO} corazones.<br>¡Inténtalo otra vez!`;
+            playBtn.textContent = 'Jugar otra vez';
+            overlay.classList.remove('hidden');
+            statusMsg.textContent = 'Te has quedado sin vidas.';
+        }
+
+        function ganar() {
+            state = 'won';
+            draw();
+            guardarCompletado();
+            yaCompletado = true;
+            overlayTitle.textContent = '¡lo conseguiste!';
+            overlayMsg.innerHTML = `${OBJETIVO} corazones atrapados 💖`;
+            playBtn.textContent = 'Jugar otra vez';
+            overlay.classList.remove('hidden');
+            statusMsg.textContent = MENSAJE_COMPLETADO;
+            mostrarVictoria();
+            victoryBanner.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+
+        function volverAlMenu() {
+            state = 'menu';
+            reset();
+            draw();
+            overlayTitle.textContent = 'Atrapa los corazones';
+            overlayMsg.innerHTML = INTRO_HTML;
+            playBtn.textContent = '¡Jugar!';
+            overlay.classList.remove('hidden');
+            statusMsg.textContent = 'Mueve la cesta con el dedo o con ← →.';
+        }
+
+        function computeMetrics() {
+            const rect = canvas.parentElement.getBoundingClientRect();
+            const dpr = window.devicePixelRatio || 1;
+            canvas.width = Math.max(1, Math.floor(rect.width * dpr));
+            canvas.height = Math.max(1, Math.floor(rect.height * dpr));
+            scaleX = canvas.width / W;
+            scaleY = canvas.height / H;
+        }
+
+        playBtn.addEventListener('click', startGame);
+        resetBtn.addEventListener('click', volverAlMenu);
+
+        window.addEventListener('keydown', e => {
+            if (e.key === 'ArrowLeft' || e.key === 'a') keyLeft = true;
+            if (e.key === 'ArrowRight' || e.key === 'd') keyRight = true;
+            if (['ArrowLeft', 'ArrowRight'].includes(e.key) && state === 'play') e.preventDefault();
+            if ((e.key === ' ' || e.key === 'Enter') && state !== 'play' && document.activeElement === document.body) startGame();
+        });
+        window.addEventListener('keyup', e => {
+            if (e.key === 'ArrowLeft' || e.key === 'a') keyLeft = false;
+            if (e.key === 'ArrowRight' || e.key === 'd') keyRight = false;
+        });
+
+        function setPointer(e) {
+            const rect = canvas.getBoundingClientRect();
+            pointerX = (e.clientX - rect.left) * (W / rect.width);
+        }
+        canvas.addEventListener('pointerdown', e => {
+            pointerActive = true;
+            setPointer(e);
+            canvas.setPointerCapture(e.pointerId);
+        });
+        canvas.addEventListener('pointermove', e => { if (pointerActive) setPointer(e); });
+        function soltar() { pointerActive = false; }
+        canvas.addEventListener('pointerup', soltar);
+        canvas.addEventListener('pointercancel', soltar);
+
+        // Pausa automática si se cambia de pestaña
+        document.addEventListener('visibilitychange', () => {
+            if (document.hidden) {
+                keyLeft = keyRight = false;
+            } else if (state === 'play') {
+                lastTime = performance.now();
+            }
+        });
+
+        window.addEventListener('resize', () => {
+            computeMetrics();
+            draw();
+        });
+
+        // Inicio
+        yaCompletado = cargarCompletado();
+        if (yaCompletado) {
+            mostrarVictoria();
+            statusMsg.textContent = MENSAJE_COMPLETADO;
+        }
+        reset();
+        computeMetrics();
+        draw();
+    </script>
+</body>
+</html>
