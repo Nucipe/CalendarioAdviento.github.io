@@ -1,0 +1,724 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Día 12 · Calendario de Adviento</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Nunito', sans-serif;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 26px 18px 64px;
+            background-image: linear-gradient(rgba(255, 248, 250, 0.28), rgba(255, 248, 250, 0.28)), url('fondo.jpg');
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            color: #4a3b42;
+            overflow-x: hidden;
+        }
+
+        .top-bar {
+            width: 100%;
+            max-width: 1040px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 14px;
+            z-index: 20;
+        }
+
+        .back-btn, .action-btn, .pad-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            text-decoration: none;
+            color: #8c4a63;
+            background: rgba(255, 255, 255, 0.72);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            padding: 10px 18px;
+            border-radius: 50px;
+            font-weight: 700;
+            font-size: 0.92rem;
+            border: 1px solid rgba(255, 255, 255, 0.8);
+            box-shadow: 0 8px 32px rgba(180, 130, 150, 0.15);
+            cursor: pointer;
+            font-family: 'Nunito', sans-serif;
+            transition: transform 0.2s ease, background 0.2s ease;
+        }
+
+        .back-btn:hover, .action-btn:hover, .pad-btn:hover {
+            transform: translateY(-2px);
+            background: rgba(255, 255, 255, 0.88);
+        }
+
+        .action-btn.primary {
+            background: #8c4a63;
+            color: #fff8fa;
+            border-color: #8c4a63;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 20px;
+            background: rgba(255, 255, 255, 0.72);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            padding: 18px 34px;
+            border-radius: 28px;
+            box-shadow: 0 8px 32px rgba(180, 130, 150, 0.15);
+            border: 1px solid rgba(255, 255, 255, 0.8);
+            max-width: 640px;
+            width: 100%;
+            z-index: 10;
+        }
+
+        h1 {
+            font-family: 'Great Vibes', cursive;
+            font-size: clamp(2.8rem, 6vw, 4.1rem);
+            font-weight: 400;
+            color: #8c4a63;
+            line-height: 1.1;
+            margin-bottom: 4px;
+            text-shadow: 1px 1px 2px rgba(255, 255, 255, 0.8);
+        }
+
+        .subtitle {
+            font-size: clamp(0.92rem, 2.3vw, 1.08rem);
+            font-weight: 600;
+            color: #6d535e;
+        }
+
+        .game-card {
+            width: 100%;
+            max-width: 740px;
+            background: rgba(255, 255, 255, 0.72);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            border-radius: 30px;
+            padding: 24px 20px 28px;
+            border: 1px solid rgba(255, 255, 255, 0.8);
+            box-shadow: 0 8px 32px rgba(180, 130, 150, 0.15);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 18px;
+            z-index: 5;
+        }
+
+        .hud-bar {
+            width: 100%;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            padding: 12px 18px;
+            border-radius: 20px;
+            background: rgba(255, 248, 250, 0.72);
+            border: 1px solid rgba(176, 112, 137, 0.25);
+            font-size: 0.92rem;
+            font-weight: 700;
+            color: #6d535e;
+        }
+
+        .status-text {
+            color: #8c4a63;
+            font-weight: 800;
+        }
+
+        .sudoku-grid {
+            display: grid;
+            grid-template-columns: repeat(9, 44px);
+            grid-template-rows: repeat(9, 44px);
+            border: 2.5px solid #8c4a63;
+            border-radius: 16px;
+            overflow: hidden;
+            background: rgba(255, 255, 255, 0.88);
+            box-shadow: 0 6px 18px rgba(140, 74, 99, 0.1);
+            touch-action: manipulation;
+        }
+
+        .sudoku-cell {
+            width: 44px;
+            height: 44px;
+            border: 1px solid rgba(176, 112, 137, 0.28);
+            background: rgba(255, 255, 255, 0.9);
+            color: #4a3b42;
+            font-family: 'Nunito', sans-serif;
+            font-size: 1.05rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            user-select: none;
+            -webkit-user-select: none;
+            transition: background-color 0.12s ease, color 0.12s ease;
+        }
+
+        .sudoku-cell.given {
+            font-weight: 800;
+            color: #8c4a63;
+            background: rgba(250, 238, 243, 0.95);
+        }
+
+        .sudoku-cell.center-3x3 {
+            background: rgba(255, 244, 248, 0.98);
+        }
+
+        .sudoku-cell.selected {
+            background: rgba(242, 204, 220, 0.95);
+            box-shadow: inset 0 0 0 2px #8c4a63;
+        }
+
+        .sudoku-cell.conflict {
+            background: rgba(252, 214, 222, 0.95);
+            color: #b83b5e;
+        }
+
+        /* Bordes gruesos para separar los 9 bloques 3x3 */
+        .sudoku-cell.border-right-thick {
+            border-right: 2.5px solid #8c4a63;
+        }
+
+        .sudoku-cell.border-bottom-thick {
+            border-bottom: 2.5px solid #8c4a63;
+        }
+
+        .numpad {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 8px;
+            max-width: 520px;
+        }
+
+        .pad-btn {
+            width: 46px;
+            height: 44px;
+            padding: 0;
+            border-radius: 14px;
+            font-size: 1rem;
+            font-weight: 800;
+        }
+
+        .pad-btn.clear-btn {
+            width: auto;
+            padding: 0 16px;
+            font-size: 0.88rem;
+        }
+
+        .actions-row {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .clues-panel {
+            display: none;
+            margin-top: 22px;
+            max-width: 740px;
+            width: 100%;
+            background: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border-radius: 28px;
+            padding: 26px 28px;
+            border: 1px solid rgba(255, 255, 255, 0.95);
+            box-shadow: 0 8px 32px rgba(180, 130, 150, 0.24);
+            z-index: 15;
+        }
+
+        .clues-panel.show {
+            display: block;
+            animation: popIn 0.4s ease;
+        }
+
+        @keyframes popIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .clues-panel h2 {
+            font-family: 'Great Vibes', cursive;
+            font-size: 2.9rem;
+            font-weight: 400;
+            color: #8c4a63;
+            text-align: center;
+            margin-bottom: 8px;
+        }
+
+        .intro-quote {
+            text-align: center;
+            font-size: 1.05rem;
+            font-weight: 800;
+            color: #6d535e;
+            margin-bottom: 18px;
+            line-height: 1.5;
+        }
+
+        .centers-strip {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 8px;
+            margin-bottom: 18px;
+        }
+
+        .center-badge {
+            padding: 8px 14px;
+            border-radius: 16px;
+            background: rgba(255, 248, 250, 0.9);
+            border: 1.5px solid rgba(140, 74, 99, 0.35);
+            font-size: 0.92rem;
+            font-weight: 800;
+            color: #8c4a63;
+        }
+
+        .clues-list {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            font-size: 0.96rem;
+            font-weight: 700;
+            color: #4a3b42;
+            line-height: 1.5;
+            background: rgba(255, 248, 250, 0.72);
+            border-radius: 20px;
+            padding: 16px 18px;
+            border: 1px solid rgba(176, 112, 137, 0.25);
+        }
+
+        .clues-list li span {
+            color: #8c4a63;
+            font-weight: 800;
+        }
+
+        @media (max-width: 480px) {
+            .sudoku-grid {
+                grid-template-columns: repeat(9, 34px);
+                grid-template-rows: repeat(9, 34px);
+            }
+            .sudoku-cell {
+                width: 34px;
+                height: 34px;
+                font-size: 0.94rem;
+            }
+            .pad-btn {
+                width: 38px;
+                height: 38px;
+                font-size: 0.92rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="top-bar">
+        <a href="index.html" class="back-btn">← Volver al calendario</a>
+        <button type="button" class="action-btn" id="resetBtn">Reiniciar</button>
+    </div>
+
+    <header>
+        <h1>Día 12</h1>
+        <p class="subtitle">Completa el sudoku y descifra el mensaje oculto</p>
+    </header>
+
+    <main class="game-card">
+        <div class="hud-bar">
+            <span id="filledCounter">Celdas: 0 / 81</span>
+            <span id="statusText" class="status-text">Completa el sudoku sin repetir números en fila, columna ni bloque 3x3.</span>
+            <span id="centersPreview">Centros 3x3: 9 bloques</span>
+        </div>
+
+        <div class="sudoku-grid" id="sudokuGrid" role="grid" aria-label="Tablero de Sudoku"></div>
+
+        <div class="numpad" id="numpad" aria-label="Teclado numérico"></div>
+
+        <div class="actions-row">
+            <button type="button" class="action-btn primary" id="checkBtn">Comprobar sudoku</button>
+        </div>
+    </main>
+
+    <section class="clues-panel" id="cluesPanel">
+        <h2>¡Sudoku completado!</h2>
+        <p class="intro-quote">
+            hay muchas maneras de decirlo, esta es un poco más rebuscada
+        </p>
+
+        <div class="centers-strip" id="centersStrip" aria-label="Números centrales de cada bloque 3x3"></div>
+
+        <ul class="clues-list">
+            <li><span>Pista 1 · Orden:</span> Lee los 9 números centrales de las cuadrículas 3x3 de izquierda a derecha y de arriba abajo (bloques 1 al 9). Cada número corresponde a una posición del mensaje.</li>
+            <li><span>Pista 2 · Tabla ASCII:</span> En código ASCII estándar, las letras mayúsculas van del 65 (A) al 90 (Z), y el espacio en blanco es el 32.</li>
+            <li><span>Pista 3 · Cómo calcular cada código:</span> Al número central <strong>n</strong> de cada bloque, súmale la base de ese bloque para obtener su código ASCII (código = base + n). Las bases, en orden de bloque 1 al 9, son: <strong>80, 60, 26, 80, 80, 70, 60, 80, 71</strong>.</li>
+            <li><span>Pista 4 · Comprobación:</span> El tercer bloque te da el código <strong>32</strong> (espacio), y los demás te llevan directo a las letras del mensaje.</li>
+        </ul>
+    </section>
+
+    <script>
+        // Solución válida de 9x9. Centros de los bloques 3x3 (de izquierda a derecha, arriba abajo):
+        // [4, 9, 6, 1, 5, 3, 9, 2, 8]
+        const SOLUTION = [
+            [9, 5, 8, 7, 6, 3, 2, 1, 4],
+            [1, 4, 3, 5, 9, 2, 7, 6, 8],
+            [2, 7, 6, 1, 4, 8, 5, 9, 3],
+            [8, 3, 4, 2, 1, 6, 9, 7, 5],
+            [7, 1, 2, 4, 5, 9, 8, 3, 6],
+            [5, 6, 9, 8, 3, 7, 1, 4, 2],
+            [4, 8, 1, 6, 7, 5, 3, 2, 9],
+            [6, 9, 5, 3, 2, 1, 4, 8, 7],
+            [3, 2, 7, 9, 8, 4, 6, 5, 1]
+        ];
+
+        // Bases por bloque: código ASCII = base + centro
+        // 84=T, 69=E, 32=espacio, 81=Q, 85=U, 73=I, 69=E, 82=R, 79=O  ->  "TE QUIERO"
+        const BASES = [80, 60, 26, 80, 80, 70, 60, 80, 71];
+
+        // ---------- Generación de un puzzle con solución única ----------
+
+        function candidates(grid, r, c) {
+            const used = new Set();
+            for (let i = 0; i < 9; i++) {
+                used.add(grid[r][i]);
+                used.add(grid[i][c]);
+            }
+            const br = Math.floor(r / 3) * 3;
+            const bc = Math.floor(c / 3) * 3;
+            for (let i = 0; i < 3; i++) {
+                for (let j = 0; j < 3; j++) used.add(grid[br + i][bc + j]);
+            }
+            const opts = [];
+            for (let v = 1; v <= 9; v++) if (!used.has(v)) opts.push(v);
+            return opts;
+        }
+
+        // Cuenta soluciones (hasta un límite) mediante backtracking
+        function countSolutions(grid, limit = 2) {
+            let count = 0;
+            function search() {
+                let best = null;
+                let bestOpts = null;
+                for (let r = 0; r < 9; r++) {
+                    for (let c = 0; c < 9; c++) {
+                        if (grid[r][c] !== 0) continue;
+                        const opts = candidates(grid, r, c);
+                        if (opts.length === 0) return;
+                        if (!bestOpts || opts.length < bestOpts.length) {
+                            best = { r, c };
+                            bestOpts = opts;
+                        }
+                    }
+                }
+                if (!best) {
+                    count++;
+                    return;
+                }
+                for (const v of bestOpts) {
+                    grid[best.r][best.c] = v;
+                    search();
+                    grid[best.r][best.c] = 0;
+                    if (count >= limit) return;
+                }
+            }
+            search();
+            return count;
+        }
+
+        // Quita casillas de la solución mientras la solución siga siendo única
+        function makePuzzle(maxRemoved = 50) {
+            const puzzle = SOLUTION.map(row => [...row]);
+            const order = Array.from({ length: 81 }, (_, i) => i);
+            for (let i = order.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [order[i], order[j]] = [order[j], order[i]];
+            }
+            let removed = 0;
+            for (const idx of order) {
+                if (removed >= maxRemoved) break;
+                const r = Math.floor(idx / 9);
+                const c = idx % 9;
+                const keep = puzzle[r][c];
+                puzzle[r][c] = 0;
+                if (countSolutions(puzzle) === 1) {
+                    removed++;
+                } else {
+                    puzzle[r][c] = keep;
+                }
+            }
+            return puzzle;
+        }
+
+        const PUZZLE = makePuzzle();
+
+        // ---------- Interfaz ----------
+
+        const gridEl = document.getElementById('sudokuGrid');
+        const numpadEl = document.getElementById('numpad');
+        const filledCounter = document.getElementById('filledCounter');
+        const statusText = document.getElementById('statusText');
+        const checkBtn = document.getElementById('checkBtn');
+        const resetBtn = document.getElementById('resetBtn');
+        const cluesPanel = document.getElementById('cluesPanel');
+        const centersStrip = document.getElementById('centersStrip');
+
+        let board = [];
+        let selectedPos = { r: 0, c: 0 };
+
+        function isGiven(r, c) {
+            return PUZZLE[r][c] !== 0;
+        }
+
+        function initBoard() {
+            board = PUZZLE.map(row => [...row]);
+            selectedPos = findFirstEditableCell();
+            cluesPanel.classList.remove('show');
+            statusText.textContent = 'Completa el sudoku para desbloquear las pistas.';
+        }
+
+        function findFirstEditableCell() {
+            for (let r = 0; r < 9; r++) {
+                for (let c = 0; c < 9; c++) {
+                    if (!isGiven(r, c)) return { r, c };
+                }
+            }
+            return { r: 0, c: 0 };
+        }
+
+        function isCenterOfBlock(r, c) {
+            return (r % 3 === 1) && (c % 3 === 1);
+        }
+
+        function getConflictCells() {
+            const conflicts = new Set();
+
+            for (let i = 0; i < 9; i++) {
+                const rowMap = new Map();
+                const colMap = new Map();
+
+                for (let j = 0; j < 9; j++) {
+                    const rv = board[i][j];
+                    if (rv !== 0) {
+                        if (!rowMap.has(rv)) rowMap.set(rv, []);
+                        rowMap.get(rv).push(`${i},${j}`);
+                    }
+
+                    const cv = board[j][i];
+                    if (cv !== 0) {
+                        if (!colMap.has(cv)) colMap.set(cv, []);
+                        colMap.get(cv).push(`${j},${i}`);
+                    }
+                }
+
+                rowMap.forEach(list => {
+                    if (list.length > 1) list.forEach(k => conflicts.add(k));
+                });
+                colMap.forEach(list => {
+                    if (list.length > 1) list.forEach(k => conflicts.add(k));
+                });
+            }
+
+            for (let br = 0; br < 3; br++) {
+                for (let bc = 0; bc < 3; bc++) {
+                    const boxMap = new Map();
+                    for (let dr = 0; dr < 3; dr++) {
+                        for (let dc = 0; dc < 3; dc++) {
+                            const r = br * 3 + dr;
+                            const c = bc * 3 + dc;
+                            const v = board[r][c];
+                            if (v !== 0) {
+                                if (!boxMap.has(v)) boxMap.set(v, []);
+                                boxMap.get(v).push(`${r},${c}`);
+                            }
+                        }
+                    }
+                    boxMap.forEach(list => {
+                        if (list.length > 1) list.forEach(k => conflicts.add(k));
+                    });
+                }
+            }
+
+            return conflicts;
+        }
+
+        function countFilled() {
+            let count = 0;
+            for (let r = 0; r < 9; r++) {
+                for (let c = 0; c < 9; c++) {
+                    if (board[r][c] !== 0) count++;
+                }
+            }
+            return count;
+        }
+
+        function getBlockCenters() {
+            const centers = [];
+            for (let br = 0; br < 3; br++) {
+                for (let bc = 0; bc < 3; bc++) {
+                    centers.push(board[br * 3 + 1][bc * 3 + 1]);
+                }
+            }
+            return centers;
+        }
+
+        function renderCentersStrip() {
+            const centers = getBlockCenters();
+            centersStrip.innerHTML = '';
+            centers.forEach((val, idx) => {
+                const badge = document.createElement('span');
+                badge.className = 'center-badge';
+                badge.textContent = `Bloque ${idx + 1}: ${val || '?'}`;
+                centersStrip.appendChild(badge);
+            });
+        }
+
+        function renderGrid() {
+            const conflicts = getConflictCells();
+            gridEl.innerHTML = '';
+
+            for (let r = 0; r < 9; r++) {
+                for (let c = 0; c < 9; c++) {
+                    const cell = document.createElement('button');
+                    cell.type = 'button';
+                    cell.className = 'sudoku-cell';
+                    cell.setAttribute('role', 'gridcell');
+
+                    const val = board[r][c];
+
+                    if (isGiven(r, c)) cell.classList.add('given');
+                    if (isCenterOfBlock(r, c)) cell.classList.add('center-3x3');
+                    if (selectedPos.r === r && selectedPos.c === c) cell.classList.add('selected');
+                    if (conflicts.has(`${r},${c}`)) cell.classList.add('conflict');
+                    if (c === 2 || c === 5) cell.classList.add('border-right-thick');
+                    if (r === 2 || r === 5) cell.classList.add('border-bottom-thick');
+
+                    cell.textContent = val === 0 ? '' : String(val);
+
+                    cell.addEventListener('click', () => {
+                        selectedPos = { r, c };
+                        renderGrid();
+                    });
+
+                    gridEl.appendChild(cell);
+                }
+            }
+
+            filledCounter.textContent = `Celdas: ${countFilled()} / 81`;
+        }
+
+        function setCellValue(num) {
+            const { r, c } = selectedPos;
+            if (isGiven(r, c)) {
+                statusText.textContent = 'Esa casilla es fija. Selecciona otra vacía.';
+                return;
+            }
+            board[r][c] = num;
+            cluesPanel.classList.remove('show');
+            statusText.textContent = 'Sigue completando el sudoku.';
+            renderGrid();
+            checkAutoComplete();
+        }
+
+        function checkAutoComplete() {
+            if (countFilled() < 81) return;
+            const conflicts = getConflictCells();
+            if (conflicts.size > 0) {
+                statusText.textContent = 'Hay números repetidos en alguna fila, columna o bloque 3x3.';
+                return;
+            }
+
+            const isExactMatch = board.every((row, r) =>
+                row.every((val, c) => val === SOLUTION[r][c])
+            );
+
+            if (isExactMatch) {
+                statusText.textContent = '¡Sudoku resuelto! Aquí tienes las pistas.';
+                renderCentersStrip();
+                cluesPanel.classList.add('show');
+                cluesPanel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            } else {
+                statusText.textContent = 'Está completo, pero algún número no encaja en la solución.';
+            }
+        }
+
+        function buildNumpad() {
+            numpadEl.innerHTML = '';
+            for (let n = 1; n <= 9; n++) {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'pad-btn';
+                btn.textContent = String(n);
+                btn.addEventListener('click', () => setCellValue(n));
+                numpadEl.appendChild(btn);
+            }
+
+            const clearBtn = document.createElement('button');
+            clearBtn.type = 'button';
+            clearBtn.className = 'pad-btn clear-btn';
+            clearBtn.textContent = 'Borrar';
+            clearBtn.addEventListener('click', () => setCellValue(0));
+            numpadEl.appendChild(clearBtn);
+        }
+
+        window.addEventListener('keydown', (e) => {
+            if (e.key >= '1' && e.key <= '9') {
+                setCellValue(Number(e.key));
+            } else if (e.key === 'Backspace' || e.key === 'Delete' || e.key === '0') {
+                setCellValue(0);
+            } else if (e.key === 'ArrowUp') {
+                e.preventDefault();
+                selectedPos.r = (selectedPos.r + 8) % 9;
+                renderGrid();
+            } else if (e.key === 'ArrowDown') {
+                e.preventDefault();
+                selectedPos.r = (selectedPos.r + 1) % 9;
+                renderGrid();
+            } else if (e.key === 'ArrowLeft') {
+                e.preventDefault();
+                selectedPos.c = (selectedPos.c + 8) % 9;
+                renderGrid();
+            } else if (e.key === 'ArrowRight') {
+                e.preventDefault();
+                selectedPos.c = (selectedPos.c + 1) % 9;
+                renderGrid();
+            }
+        });
+
+        checkBtn.addEventListener('click', () => {
+            if (countFilled() < 81) {
+                statusText.textContent = `Aún faltan ${81 - countFilled()} casillas por rellenar.`;
+                return;
+            }
+            checkAutoComplete();
+        });
+
+        resetBtn.addEventListener('click', () => {
+            initBoard();
+            renderGrid();
+        });
+
+        buildNumpad();
+        initBoard();
+        renderGrid();
+    </script>
+</body>
+</html>
