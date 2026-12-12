@@ -1,0 +1,584 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Día 19 · Calendario de Adviento</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Nunito', sans-serif;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 26px 18px 64px;
+            background-image: linear-gradient(rgba(255, 248, 250, 0.28), rgba(255, 248, 250, 0.28)), url('fondo.jpg');
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            color: #4a3b42;
+            overflow-x: hidden;
+        }
+
+        .top-bar {
+            width: 100%;
+            max-width: 1040px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 14px;
+            z-index: 20;
+        }
+
+        .back-btn, .action-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            text-decoration: none;
+            color: #8c4a63;
+            background: rgba(255, 255, 255, 0.72);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            padding: 10px 18px;
+            border-radius: 50px;
+            font-weight: 700;
+            font-size: 0.92rem;
+            border: 1px solid rgba(255, 255, 255, 0.8);
+            box-shadow: 0 8px 32px rgba(180, 130, 150, 0.15);
+            cursor: pointer;
+            font-family: 'Nunito', sans-serif;
+            transition: transform 0.2s ease, background 0.2s ease;
+        }
+
+        .back-btn:hover, .action-btn:hover {
+            transform: translateY(-2px);
+            background: rgba(255, 255, 255, 0.88);
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 20px;
+            background: rgba(255, 255, 255, 0.72);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            padding: 18px 34px;
+            border-radius: 28px;
+            box-shadow: 0 8px 32px rgba(180, 130, 150, 0.15);
+            border: 1px solid rgba(255, 255, 255, 0.8);
+            max-width: 640px;
+            width: 100%;
+            z-index: 10;
+        }
+
+        h1 {
+            font-family: 'Great Vibes', cursive;
+            font-size: clamp(2.8rem, 6vw, 4.1rem);
+            font-weight: 400;
+            color: #8c4a63;
+            line-height: 1.1;
+            margin-bottom: 4px;
+            text-shadow: 1px 1px 2px rgba(255, 255, 255, 0.8);
+        }
+
+        .subtitle {
+            font-size: clamp(0.92rem, 2.3vw, 1.08rem);
+            font-weight: 600;
+            color: #6d535e;
+        }
+
+        .game-card {
+            width: 100%;
+            max-width: 660px;
+            background: rgba(255, 255, 255, 0.72);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            border-radius: 30px;
+            padding: 24px 20px 28px;
+            border: 1px solid rgba(255, 255, 255, 0.8);
+            box-shadow: 0 8px 32px rgba(180, 130, 150, 0.15);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 18px;
+            z-index: 5;
+        }
+
+        .hud-bar {
+            width: 100%;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            padding: 12px 18px;
+            border-radius: 20px;
+            background: rgba(255, 248, 250, 0.72);
+            border: 1px solid rgba(176, 112, 137, 0.25);
+            font-size: 0.92rem;
+            font-weight: 700;
+            color: #6d535e;
+        }
+
+        .status-text {
+            color: #8c4a63;
+            font-weight: 800;
+        }
+
+        .circuit-board {
+            display: grid;
+            grid-template-columns: repeat(5, 68px);
+            grid-template-rows: repeat(5, 68px);
+            gap: 8px;
+            padding: 14px;
+            border-radius: 24px;
+            background: rgba(255, 248, 250, 0.82);
+            border: 1.5px solid rgba(176, 112, 137, 0.35);
+            box-shadow: inset 0 0 18px rgba(140, 74, 99, 0.08);
+            touch-action: manipulation;
+        }
+
+        .pipe-tile {
+            width: 68px;
+            height: 68px;
+            border-radius: 16px;
+            border: 1.5px solid rgba(176, 112, 137, 0.32);
+            background: rgba(255, 255, 255, 0.88);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            user-select: none;
+            -webkit-user-select: none;
+            position: relative;
+            transition: transform 0.14s ease, background 0.16s ease, border-color 0.16s ease;
+        }
+
+        .pipe-tile:hover {
+            transform: translateY(-1px);
+            border-color: rgba(140, 74, 99, 0.65);
+        }
+
+        .pipe-tile.powered {
+            background: rgba(255, 232, 242, 0.96);
+            border-color: #8c4a63;
+            box-shadow: 0 0 12px rgba(217, 107, 148, 0.28);
+        }
+
+        .pipe-tile.endpoint-boy {
+            background: rgba(223, 238, 255, 0.96);
+            border-color: #466c94;
+        }
+
+        .pipe-tile.endpoint-girl {
+            background: rgba(255, 228, 240, 0.96);
+            border-color: #8c4a63;
+        }
+
+        .pipe-tile.connected-win {
+            background: rgba(255, 214, 233, 0.98);
+            border-color: #8c4a63;
+            box-shadow: 0 0 16px rgba(140, 74, 99, 0.4);
+        }
+
+        .pipe-svg {
+            width: 100%;
+            height: 100%;
+            display: block;
+        }
+
+        .endpoint-badge {
+            position: absolute;
+            bottom: 3px;
+            right: 4px;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.92);
+            border: 1px solid rgba(140, 74, 99, 0.35);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            pointer-events: none;
+        }
+
+        .endpoint-badge svg {
+            width: 17px;
+            height: 17px;
+        }
+
+        .helper-tip {
+            font-size: 0.84rem;
+            font-weight: 600;
+            color: #6d535e;
+            text-align: center;
+        }
+
+        .victory-banner {
+            display: none;
+            margin-top: 22px;
+            max-width: 720px;
+            width: 100%;
+            text-align: center;
+            background: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border-radius: 28px;
+            padding: 26px 30px;
+            border: 1px solid rgba(255, 255, 255, 0.95);
+            box-shadow: 0 8px 32px rgba(180, 130, 150, 0.24);
+            z-index: 15;
+        }
+
+        .victory-banner.show {
+            display: block;
+            animation: popIn 0.4s ease;
+        }
+
+        @keyframes popIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .victory-banner h2 {
+            font-family: 'Great Vibes', cursive;
+            font-size: 3rem;
+            font-weight: 400;
+            color: #8c4a63;
+            margin-bottom: 8px;
+        }
+
+        .victory-banner p {
+            font-size: 1.05rem;
+            font-weight: 700;
+            color: #6d535e;
+            line-height: 1.65;
+        }
+
+        @media (max-width: 480px) {
+            .circuit-board {
+                grid-template-columns: repeat(5, 54px);
+                grid-template-rows: repeat(5, 54px);
+                gap: 6px;
+                padding: 10px;
+                border-radius: 18px;
+            }
+            .pipe-tile {
+                width: 54px;
+                height: 54px;
+                border-radius: 13px;
+            }
+            .endpoint-badge {
+                width: 20px;
+                height: 20px;
+            }
+            .endpoint-badge svg {
+                width: 14px;
+                height: 14px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="top-bar">
+        <a href="index.html" class="back-btn">← Volver al calendario</a>
+        <button type="button" class="action-btn" id="resetBtn">Reiniciar</button>
+    </div>
+
+    <header>
+        <h1>Día 19</h1>
+        <p class="subtitle">Gira las piezas para conectar el camino del chico hasta la chica</p>
+    </header>
+
+    <main class="game-card">
+        <div class="hud-bar">
+            <span id="rotationsCounter">Giros: 0</span>
+            <span id="statusText" class="status-text">Toca las piezas para girarlas y unir ambos extremos.</span>
+            <span id="connStatus">Sin conectar</span>
+        </div>
+
+        <div class="circuit-board" id="circuitBoard" role="grid" aria-label="Tablero de piezas giratorias"></div>
+
+        <p class="helper-tip">
+            Toca o haz clic en cada pieza para girarla 90° hasta enlazar el icono de chico con el de chica.
+        </p>
+    </main>
+
+    <section class="victory-banner" id="victoryBanner">
+        <h2>¡Conexión completada!</h2>
+        <p id="victoryMessage">
+            Cada giro encajó el camino hasta llegar a ti; pase lo que pase, siempre encuentro la forma de conectarme contigo.
+        </p>
+    </section>
+
+    <script>
+        // Direcciones: 0 = arriba, 1 = derecha, 2 = abajo, 3 = izquierda
+        // Tipos de pieza:
+        // 'straight': conecta lados opuestos (base: arriba y abajo -> [0, 2])
+        // 'curve': conecta dos lados perpendiculares (base: arriba y derecha -> [0, 1])
+        // 'tee': conecta tres lados (base: arriba, derecha, izquierda -> [0, 1, 3])
+        // 'end': conecta un solo lado (base: arriba -> [0])
+
+        const SIZE = 5;
+        const BOY_POS = { r: 4, c: 0 };  // Esquina inferior izquierda: chico
+        const GIRL_POS = { r: 0, c: 4 }; // Esquina superior derecha: chica
+
+        // Solución válida de 5x5:
+        // Camino: (4,0) -> (3,0) -> (2,0) -> (2,1) -> (2,2) -> (1,2) -> (0,2) -> (0,3) -> (0,4)
+        const SOLVED_PIPES = [
+            [
+                { type: 'curve', rot: 2 }, // (0,0)
+                { type: 'straight', rot: 1 }, // (0,1)
+                { type: 'curve', rot: 2 }, // (0,2) conecta abajo(2) y derecha(1)
+                { type: 'straight', rot: 1 }, // (0,3) conecta izquierda(3) y derecha(1)
+                { type: 'end', rot: 3 } // (0,4) meta chica, abre a izquierda(3)
+            ],
+            [
+                { type: 'straight', rot: 0 }, // (1,0)
+                { type: 'curve', rot: 0 }, // (1,1)
+                { type: 'straight', rot: 0 }, // (1,2) conecta arriba(0) y abajo(2)
+                { type: 'tee', rot: 1 }, // (1,3)
+                { type: 'curve', rot: 3 } // (1,4)
+            ],
+            [
+                { type: 'curve', rot: 1 }, // (2,0) conecta arriba(0) y derecha(1)
+                { type: 'straight', rot: 1 }, // (2,1) conecta izquierda(3) y derecha(1)
+                { type: 'curve', rot: 0 }, // (2,2) conecta izquierda(3) y arriba(0)
+                { type: 'curve', rot: 2 }, // (2,3)
+                { type: 'straight', rot: 0 } // (2,4)
+            ],
+            [
+                { type: 'straight', rot: 0 }, // (3,0) conecta arriba(0) y abajo(2)
+                { type: 'tee', rot: 0 }, // (3,1)
+                { type: 'curve', rot: 1 }, // (3,2)
+                { type: 'straight', rot: 1 }, // (3,3)
+                { type: 'curve', rot: 2 } // (3,4)
+            ],
+            [
+                { type: 'end', rot: 0 }, // (4,0) inicio chico, abre arriba(0)
+                { type: 'curve', rot: 3 }, // (4,1)
+                { type: 'straight', rot: 1 }, // (4,2)
+                { type: 'curve', rot: 0 }, // (4,3)
+                { type: 'end', rot: 3 } // (4,4)
+            ]
+        ];
+
+        const BASE_OPENINGS = {
+            straight: [0, 2],
+            curve: [0, 1],
+            tee: [0, 1, 3],
+            end: [0]
+        };
+
+        const DR = [-1, 0, 1, 0];
+        const DC = [0, 1, 0, -1];
+        const OPPOSITE = [2, 3, 0, 1];
+
+        const boardEl = document.getElementById('circuitBoard');
+        const rotationsCounter = document.getElementById('rotationsCounter');
+        const statusText = document.getElementById('statusText');
+        const connStatus = document.getElementById('connStatus');
+        const resetBtn = document.getElementById('resetBtn');
+        const victoryBanner = document.getElementById('victoryBanner');
+
+        const BOY_ICON_SVG = `
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <circle cx="12" cy="8" r="4.5" fill="#4f79a6" stroke="#2f4f73" stroke-width="1.5"/>
+                <path d="M6.5 20C6.5 16.4 9 14.2 12 14.2C15 14.2 17.5 16.4 17.5 20" fill="#4f79a6" stroke="#2f4f73" stroke-width="1.5" stroke-linecap="round"/>
+                <circle cx="10.4" cy="7.6" r="0.95" fill="#ffffff"/>
+                <circle cx="13.6" cy="7.6" r="0.95" fill="#ffffff"/>
+            </svg>
+        `;
+
+        const GIRL_ICON_SVG = `
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <circle cx="12" cy="8.2" r="4.4" fill="#d96b94" stroke="#9e3e62" stroke-width="1.5"/>
+                <path d="M7.2 8.2C7.2 5.2 9.4 3.4 12 3.4C14.6 3.4 16.8 5.2 16.8 8.2" stroke="#9e3e62" stroke-width="1.6" stroke-linecap="round"/>
+                <path d="M6.2 20C6.8 16.2 9.1 14.2 12 14.2C14.9 14.2 17.2 16.2 17.8 20Z" fill="#d96b94" stroke="#9e3e62" stroke-width="1.5" stroke-linejoin="round"/>
+                <circle cx="10.5" cy="7.9" r="0.9" fill="#ffffff"/>
+                <circle cx="13.5" cy="7.9" r="0.9" fill="#ffffff"/>
+            </svg>
+        `;
+
+        let tiles = [];
+        let rotationsCount = 0;
+        let solved = false;
+
+        function getOpenings(tile) {
+            return BASE_OPENINGS[tile.type].map(d => (d + tile.rot) % 4);
+        }
+
+        function createScrambledTiles() {
+            let seed = 19122026;
+            function rand() {
+                seed = (seed * 1664525 + 1013904223) % 4294967296;
+                return seed / 4294967296;
+            }
+
+            const arr = SOLVED_PIPES.map(row =>
+                row.map(cell => ({
+                    type: cell.type,
+                    rot: (cell.rot + 1 + Math.floor(rand() * 3)) % 4
+                }))
+            );
+
+            // Evitar que empiece ya resuelto
+            if (computeConnectivity(arr).reachedGoal) {
+                arr[4][0].rot = (arr[4][0].rot + 1) % 4;
+            }
+            return arr;
+        }
+
+        function computeConnectivity(gridState) {
+            const visited = Array.from({ length: SIZE }, () => Array(SIZE).fill(false));
+            const queue = [[BOY_POS.r, BOY_POS.c]];
+            visited[BOY_POS.r][BOY_POS.c] = true;
+
+            while (queue.length > 0) {
+                const [r, c] = queue.shift();
+                const openDirs = getOpenings(gridState[r][c]);
+
+                for (const d of openDirs) {
+                    const nr = r + DR[d];
+                    const nc = c + DC[d];
+                    if (nr < 0 || nr >= SIZE || nc < 0 || nc >= SIZE) continue;
+                    if (visited[nr][nc]) continue;
+
+                    const neighborOpen = getOpenings(gridState[nr][nc]);
+                    if (neighborOpen.includes(OPPOSITE[d])) {
+                        visited[nr][nc] = true;
+                        queue.push([nr, nc]);
+                    }
+                }
+            }
+
+            return {
+                visited,
+                reachedGoal: visited[GIRL_POS.r][GIRL_POS.c]
+            };
+        }
+
+        function buildPipeSvg(type, isPowered, isWin) {
+            const strokeColor = isWin ? '#8c4a63' : (isPowered ? '#c95682' : '#7b5867');
+            const strokeW = 7;
+
+            let paths = '';
+            if (type === 'straight') {
+                // Base: arriba (50,0) a abajo (50,100)
+                paths = `<line x1="50" y1="0" x2="50" y2="100" stroke="${strokeColor}" stroke-width="${strokeW}" stroke-linecap="round"/>`;
+            } else if (type === 'curve') {
+                // Base: arriba (50,0) a derecha (100,50)
+                paths = `<path d="M 50 0 Q 50 50 100 50" fill="none" stroke="${strokeColor}" stroke-width="${strokeW}" stroke-linecap="round"/>`;
+            } else if (type === 'tee') {
+                // Base: izquierda (0,50), derecha (100,50) y arriba (50,0)
+                paths = `
+                    <line x1="0" y1="50" x2="100" y2="50" stroke="${strokeColor}" stroke-width="${strokeW}" stroke-linecap="round"/>
+                    <line x1="50" y1="0" x2="50" y2="50" stroke="${strokeColor}" stroke-width="${strokeW}" stroke-linecap="round"/>
+                `;
+            } else if (type === 'end') {
+                // Base: arriba (50,0) al centro (50,50)
+                paths = `
+                    <line x1="50" y1="0" x2="50" y2="50" stroke="${strokeColor}" stroke-width="${strokeW}" stroke-linecap="round"/>
+                    <circle cx="50" cy="50" r="8" fill="${strokeColor}"/>
+                `;
+            }
+
+            return `
+                <svg class="pipe-svg" viewBox="0 0 100 100" aria-hidden="true">
+                    <g transform="rotate(${tiles ? 0 : 0} 50 50)">
+                        ${paths}
+                    </g>
+                </svg>
+            `;
+        }
+
+        function renderBoard() {
+            const { visited, reachedGoal } = computeConnectivity(tiles);
+            boardEl.innerHTML = '';
+
+            for (let r = 0; r < SIZE; r++) {
+                for (let c = 0; c < SIZE; c++) {
+                    const tile = tiles[r][c];
+                    const isBoy = r === BOY_POS.r && c === BOY_POS.c;
+                    const isGirl = r === GIRL_POS.r && c === GIRL_POS.c;
+                    const isPowered = visited[r][c];
+
+                    const btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.className = 'pipe-tile';
+                    btn.setAttribute('role', 'gridcell');
+
+                    if (isBoy) btn.classList.add('endpoint-boy');
+                    if (isGirl) btn.classList.add('endpoint-girl');
+                    if (isPowered) btn.classList.add(reachedGoal ? 'connected-win' : 'powered');
+
+                    // Dibujamos el SVG rotado según tile.rot * 90
+                    const rawSvg = buildPipeSvg(tile.type, isPowered, reachedGoal);
+                    const rotatedSvg = rawSvg.replace(
+                        /transform="rotate\(\d+ 50 50\)"/,
+                        `transform="rotate(${tile.rot * 90} 50 50)"`
+                    );
+                    btn.innerHTML = rotatedSvg;
+
+                    if (isBoy || isGirl) {
+                        const badge = document.createElement('span');
+                        badge.className = 'endpoint-badge';
+                        badge.innerHTML = isBoy ? BOY_ICON_SVG : GIRL_ICON_SVG;
+                        btn.appendChild(badge);
+                    }
+
+                    btn.addEventListener('click', () => rotateTile(r, c));
+                    boardEl.appendChild(btn);
+                }
+            }
+
+            rotationsCounter.textContent = `Giros: ${rotationsCount}`;
+            connStatus.textContent = reachedGoal ? '¡Conectados!' : 'Sin conectar';
+        }
+
+        function rotateTile(r, c) {
+            if (solved) return;
+            tiles[r][c].rot = (tiles[r][c].rot + 1) % 4;
+            rotationsCount++;
+
+            const { reachedGoal } = computeConnectivity(tiles);
+            if (reachedGoal) {
+                solved = true;
+                statusText.textContent = '¡El camino se ha conectado hasta ella!';
+                renderBoard();
+                victoryBanner.classList.add('show');
+                victoryBanner.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            } else {
+                statusText.textContent = 'Pieza girada. Sigue enlazando el camino.';
+                renderBoard();
+            }
+        }
+
+        function resetGame() {
+            tiles = createScrambledTiles();
+            rotationsCount = 0;
+            solved = false;
+            victoryBanner.classList.remove('show');
+            statusText.textContent = 'Toca las piezas para girarlas y unir ambos extremos.';
+            renderBoard();
+        }
+
+        resetBtn.addEventListener('click', resetGame);
+
+        resetGame();
+    </script>
+</body>
+</html>
