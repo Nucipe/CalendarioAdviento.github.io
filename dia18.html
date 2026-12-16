@@ -1,0 +1,902 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Día 18 · Calendario de Adviento</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Nunito', sans-serif;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 24px 16px 64px;
+            background-image: linear-gradient(rgba(255, 248, 250, 0.28), rgba(255, 248, 250, 0.28)), url('fondo.jpg');
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            color: #4a3b42;
+            overflow-x: hidden;
+        }
+
+        .top-bar {
+            width: 100%;
+            max-width: 1040px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 14px;
+            z-index: 20;
+        }
+
+        .back-btn, .reset-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            text-decoration: none;
+            color: #8c4a63;
+            background: rgba(255, 255, 255, 0.72);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            padding: 10px 18px;
+            border-radius: 50px;
+            font-weight: 700;
+            font-size: 0.92rem;
+            border: 1px solid rgba(255, 255, 255, 0.8);
+            box-shadow: 0 8px 32px rgba(180, 130, 150, 0.15);
+            cursor: pointer;
+            font-family: 'Nunito', sans-serif;
+            transition: transform 0.2s ease, background 0.2s ease;
+        }
+
+        .back-btn:hover, .reset-btn:hover {
+            transform: translateY(-2px);
+            background: rgba(255, 255, 255, 0.88);
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 18px;
+            background: rgba(255, 255, 255, 0.72);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            padding: 18px 32px;
+            border-radius: 28px;
+            box-shadow: 0 8px 32px rgba(180, 130, 150, 0.15);
+            border: 1px solid rgba(255, 255, 255, 0.8);
+            max-width: 640px;
+            width: 100%;
+            z-index: 10;
+        }
+
+        h1 {
+            font-family: 'Great Vibes', cursive;
+            font-size: clamp(2.8rem, 6vw, 4.1rem);
+            font-weight: 400;
+            color: #8c4a63;
+            line-height: 1.1;
+            margin-bottom: 4px;
+            text-shadow: 1px 1px 2px rgba(255, 255, 255, 0.8);
+        }
+
+        .subtitle {
+            font-size: clamp(0.9rem, 2.2vw, 1.05rem);
+            font-weight: 600;
+            color: #6d535e;
+        }
+
+        .game-card {
+            width: 100%;
+            max-width: 540px;
+            background: rgba(255, 255, 255, 0.74);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            border-radius: 30px;
+            padding: 20px 16px 22px;
+            border: 1px solid rgba(255, 255, 255, 0.82);
+            box-shadow: 0 8px 32px rgba(180, 130, 150, 0.15);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 14px;
+            z-index: 5;
+        }
+
+        .hud-bar {
+            width: 100%;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            padding: 11px 16px;
+            border-radius: 20px;
+            background: rgba(255, 248, 250, 0.78);
+            border: 1px solid rgba(176, 112, 137, 0.25);
+            font-size: 0.92rem;
+            font-weight: 700;
+            color: #6d535e;
+        }
+
+        .score-badge {
+            color: #8c4a63;
+            font-weight: 800;
+        }
+
+        .status-text {
+            color: #8c4a63;
+            font-weight: 800;
+            font-size: 0.88rem;
+        }
+
+        .canvas-wrap {
+            width: 100%;
+            border-radius: 26px;
+            overflow: hidden;
+            border: 2px solid rgba(140, 74, 99, 0.42);
+            background: linear-gradient(180deg, #fff6f9 0%, #fce5ef 55%, #f5cfe0 100%);
+            box-shadow: inset 0 0 24px rgba(140, 74, 99, 0.12);
+            position: relative;
+        }
+
+        canvas#pinballCanvas {
+            display: block;
+            width: 100%;
+            height: 540px;
+            touch-action: none;
+            user-select: none;
+            -webkit-user-select: none;
+            cursor: pointer;
+        }
+
+        .controls-hint {
+            width: 100%;
+            text-align: center;
+            font-size: 0.88rem;
+            font-weight: 600;
+            color: #6d535e;
+            line-height: 1.5;
+            padding: 0 6px;
+        }
+
+        .controls-hint strong {
+            color: #8c4a63;
+            font-weight: 800;
+        }
+
+        @media (max-width: 520px) {
+            canvas#pinballCanvas {
+                height: 490px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="top-bar">
+        <a href="index.html" class="back-btn">← Volver al calendario</a>
+        <button type="button" class="reset-btn" id="resetBtn">Reiniciar</button>
+    </div>
+
+    <header>
+        <h1>Día 18</h1>
+        <p class="subtitle">Una sola bola por partida: llega a 10 corazones o más para conseguirlo</p>
+    </header>
+
+    <main class="game-card">
+        <div class="hud-bar">
+            <span id="heartsScore" class="score-badge">Corazones: 0</span>
+            <span id="bestScore">Récord: 0</span>
+            <span id="statusText" class="status-text">¡A por los 10 corazones!</span>
+        </div>
+
+        <div class="canvas-wrap">
+            <canvas id="pinballCanvas" width="460" height="540"></canvas>
+        </div>
+
+        <p class="controls-hint">
+            <strong>En móvil:</strong> pulsa el lado izquierdo para la pala izquierda, el lado derecho para la derecha, o ambos lados a la vez.<br>
+            <strong>En ordenador:</strong> haz clic en cada lado o usa las flechas / A y D.
+        </p>
+    </main>
+
+    <script>
+        const BEST_STORAGE_KEY = 'adviento_dia18_pinball_best_v1';
+        const TARGET_HEARTS = 10;
+
+        const canvas = document.getElementById('pinballCanvas');
+        const ctx = canvas.getContext('2d');
+
+        const heartsScoreEl = document.getElementById('heartsScore');
+        const bestScoreEl = document.getElementById('bestScore');
+        const statusTextEl = document.getElementById('statusText');
+        const resetBtn = document.getElementById('resetBtn');
+
+        let viewW = 460;
+        let viewH = 540;
+
+        let hearts = 0;
+        let bestHearts = Number(localStorage.getItem(BEST_STORAGE_KEY) || 0);
+        let gameOver = false;
+        let endMessage = '';
+        let animTime = 0;
+
+        const activePointers = new Map();
+        const keysDown = new Set();
+
+        let leftFlipperPressed = false;
+        let rightFlipperPressed = false;
+
+        const leftFlipper = {
+            x: 0,
+            y: 0,
+            len: 0,
+            thickness: 12,
+            restAngle: 0.42,
+            upAngle: -0.48,
+            angle: 0.42,
+            prevAngle: 0.42
+        };
+
+        const rightFlipper = {
+            x: 0,
+            y: 0,
+            len: 0,
+            thickness: 12,
+            restAngle: Math.PI - 0.42,
+            upAngle: Math.PI + 0.48,
+            angle: Math.PI - 0.42,
+            prevAngle: Math.PI - 0.42
+        };
+
+        let ball = {
+            x: 230,
+            y: 120,
+            vx: 60,
+            vy: 0,
+            radius: 11
+        };
+
+        let bumpers = [];
+        let centerObstacle = { x: 0, y: 0, w: 0, h: 0, hitFlash: 0 };
+        let centerHearts = [];
+        let particles = [];
+
+        let lastTime = performance.now();
+
+        function layoutTable() {
+            const marginX = Math.max(22, viewW * 0.055);
+            const flipperY = viewH - Math.max(66, viewH * 0.125);
+            const flipperLen = Math.min(82, Math.max(58, viewW * 0.175));
+            const gapBetweenTips = Math.max(46, viewW * 0.11);
+            const centerX = viewW * 0.5;
+
+            leftFlipper.x = centerX - gapBetweenTips * 0.5 - flipperLen * Math.cos(leftFlipper.restAngle);
+            leftFlipper.y = flipperY - flipperLen * Math.sin(leftFlipper.restAngle);
+            leftFlipper.len = flipperLen;
+
+            rightFlipper.x = centerX + gapBetweenTips * 0.5 + flipperLen * Math.cos(Math.PI - rightFlipper.restAngle);
+            rightFlipper.y = flipperY - flipperLen * Math.sin(Math.PI - rightFlipper.restAngle);
+            rightFlipper.len = flipperLen;
+
+            centerObstacle.w = Math.min(76, viewW * 0.165);
+            centerObstacle.h = 22;
+            centerObstacle.x = centerX - centerObstacle.w * 0.5;
+            centerObstacle.y = viewH * 0.44 - centerObstacle.h * 0.5;
+
+            bumpers = [
+                { x: centerX - Math.min(92, viewW * 0.2), y: viewH * 0.26, r: 19, hitFlash: 0 },
+                { x: centerX + Math.min(92, viewW * 0.2), y: viewH * 0.26, r: 19, hitFlash: 0 },
+                { x: centerX, y: viewH * 0.18, r: 17, hitFlash: 0 }
+            ];
+
+            if (centerHearts.length === 0) {
+                spawnHeart(true);
+                spawnHeart(false);
+            } else {
+                centerHearts.forEach((h, idx) => {
+                    h.x = idx === 0 ? centerX : centerX + (Math.random() - 0.5) * (viewW - marginX * 4);
+                    h.y = idx === 0 ? viewH * 0.34 : viewH * (0.28 + Math.random() * 0.28);
+                });
+            }
+        }
+
+        function spawnHeart(isPrimaryCenter = false) {
+            const centerX = viewW * 0.5;
+            const minX = viewW * 0.22;
+            const maxX = viewW * 0.78;
+            const minY = viewH * 0.22;
+            const maxY = viewH * 0.58;
+
+            const x = isPrimaryCenter
+                ? centerX
+                : minX + Math.random() * (maxX - minX);
+            const y = isPrimaryCenter
+                ? viewH * 0.34
+                : minY + Math.random() * (maxY - minY);
+
+            centerHearts.push({
+                x,
+                y,
+                r: 16,
+                pulsePhase: Math.random() * Math.PI * 2
+            });
+        }
+
+        function syncCanvas() {
+            const rect = canvas.getBoundingClientRect();
+            const dpr = Math.min(window.devicePixelRatio || 1, 2);
+            const targetW = Math.max(280, Math.round(rect.width || 360));
+            const targetH = Math.max(400, Math.round(rect.height || 500));
+
+            canvas.width = Math.round(targetW * dpr);
+            canvas.height = Math.round(targetH * dpr);
+
+            viewW = targetW;
+            viewH = targetH;
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+            layoutTable();
+        }
+
+        function spawnParticles(x, y, count = 8) {
+            for (let i = 0; i < count; i++) {
+                const ang = (Math.PI * 2 * i) / count + Math.random() * 0.4;
+                const spd = 45 + Math.random() * 85;
+                particles.push({
+                    x,
+                    y,
+                    vx: Math.cos(ang) * spd,
+                    vy: Math.sin(ang) * spd,
+                    life: 0.45,
+                    maxLife: 0.45,
+                    size: 3 + Math.random() * 2.5
+                });
+            }
+        }
+
+        function updateHud() {
+            heartsScoreEl.textContent = `Corazones: ${hearts}`;
+            bestScoreEl.textContent = `Récord: ${bestHearts}`;
+        }
+
+        function startSingleBall() {
+            const centerX = viewW * 0.5;
+            ball.x = centerX + (Math.random() - 0.5) * 44;
+            ball.y = 78;
+            ball.vx = (Math.random() - 0.5) * 110;
+            ball.vy = 40;
+            gameOver = false;
+            endMessage = '';
+            statusTextEl.textContent = '¡A por los 10 corazones!';
+        }
+
+        function resetGame() {
+            hearts = 0;
+            particles = [];
+            centerHearts = [];
+            layoutTable();
+            startSingleBall();
+            updateHud();
+        }
+
+        function getSideFromClientX(clientX) {
+            const rect = canvas.getBoundingClientRect();
+            const relX = clientX - rect.left;
+            return relX < rect.width * 0.5 ? 'left' : 'right';
+        }
+
+        function refreshFlipperInputsFromPointers() {
+            let left = keysDown.has('arrowleft') || keysDown.has('a');
+            let right = keysDown.has('arrowright') || keysDown.has('d');
+
+            for (const side of activePointers.values()) {
+                if (side === 'left') left = true;
+                if (side === 'right') right = true;
+            }
+
+            leftFlipperPressed = left;
+            rightFlipperPressed = right;
+        }
+
+        canvas.addEventListener('pointerdown', (e) => {
+            e.preventDefault();
+            if (gameOver) return;
+            const side = getSideFromClientX(e.clientX);
+            activePointers.set(e.pointerId, side);
+            refreshFlipperInputsFromPointers();
+        });
+
+        window.addEventListener('pointermove', (e) => {
+            if (!activePointers.has(e.pointerId)) return;
+            const side = getSideFromClientX(e.clientX);
+            activePointers.set(e.pointerId, side);
+            refreshFlipperInputsFromPointers();
+        });
+
+        function releasePointer(e) {
+            if (activePointers.has(e.pointerId)) {
+                activePointers.delete(e.pointerId);
+                refreshFlipperInputsFromPointers();
+            }
+        }
+
+        window.addEventListener('pointerup', releasePointer);
+        window.addEventListener('pointercancel', releasePointer);
+
+        window.addEventListener('keydown', (e) => {
+            const k = e.key.toLowerCase();
+            if (['arrowleft', 'arrowright', 'a', 'd'].includes(k)) {
+                e.preventDefault();
+                keysDown.add(k);
+                refreshFlipperInputsFromPointers();
+            }
+        });
+
+        window.addEventListener('keyup', (e) => {
+            const k = e.key.toLowerCase();
+            keysDown.delete(k);
+            refreshFlipperInputsFromPointers();
+        });
+
+        function closestPointOnSegment(px, py, ax, ay, bx, by) {
+            const abx = bx - ax;
+            const aby = by - ay;
+            const lenSq = abx * abx + aby * aby;
+            const t = lenSq === 0 ? 0 : Math.max(0, Math.min(1, ((px - ax) * abx + (py - ay) * aby) / lenSq));
+            return {
+                x: ax + abx * t,
+                y: ay + aby * t,
+                t
+            };
+        }
+
+        function resolveFlipperCollision(flip, isLeft, dt) {
+            const tipX = flip.x + Math.cos(flip.angle) * flip.len;
+            const tipY = flip.y + Math.sin(flip.angle) * flip.len;
+            const hitRadius = ball.radius + flip.thickness * 0.5;
+
+            const cp = closestPointOnSegment(ball.x, ball.y, flip.x, flip.y, tipX, tipY);
+            const dx = ball.x - cp.x;
+            const dy = ball.y - cp.y;
+            const dist = Math.hypot(dx, dy);
+
+            if (dist < hitRadius && dist > 0.0001) {
+                const nx = dx / dist;
+                const ny = dy / dist;
+                const overlap = hitRadius - dist;
+                ball.x += nx * overlap;
+                ball.y += ny * overlap;
+
+                const angVel = (flip.angle - flip.prevAngle) / Math.max(dt, 0.001);
+                const rFromPivot = cp.t * flip.len;
+                const surfVx = -Math.sin(flip.angle) * rFromPivot * angVel;
+                const surfVy = Math.cos(flip.angle) * rFromPivot * angVel;
+
+                const relVx = ball.vx - surfVx;
+                const relVy = ball.vy - surfVy;
+                const vn = relVx * nx + relVy * ny;
+
+                if (vn < 0) {
+                    const restitution = Math.abs(angVel) > 1.5 ? 0.78 : 0.42;
+                    ball.vx -= (1 + restitution) * vn * nx;
+                    ball.vy -= (1 + restitution) * vn * ny;
+
+                    const isSwingingUp = isLeft ? angVel < -1.5 : angVel > 1.5;
+                    if (isSwingingUp) {
+                        const boost = Math.min(540, Math.abs(angVel) * 26);
+                        ball.vy = Math.min(ball.vy - boost * 0.65, -260);
+                        ball.vx += (isLeft ? 1 : -1) * (40 + cp.t * 85);
+                    }
+                }
+            }
+        }
+
+        function resolveRectCollision(rx, ry, rw, rh) {
+            const closestX = Math.max(rx, Math.min(ball.x, rx + rw));
+            const closestY = Math.max(ry, Math.min(ball.y, ry + rh));
+            const dx = ball.x - closestX;
+            const dy = ball.y - closestY;
+            const dist = Math.hypot(dx, dy);
+
+            if (dist < ball.radius && dist > 0.0001) {
+                const nx = dx / dist;
+                const ny = dy / dist;
+                ball.x += nx * (ball.radius - dist);
+                ball.y += ny * (ball.radius - dist);
+
+                const vn = ball.vx * nx + ball.vy * ny;
+                if (vn < 0) {
+                    ball.vx -= 1.85 * vn * nx;
+                    ball.vy -= 1.85 * vn * ny;
+                    centerObstacle.hitFlash = 1;
+                    spawnParticles(closestX, closestY, 6);
+                }
+            }
+        }
+
+        function finishSingleBallGame() {
+            gameOver = true;
+            leftFlipperPressed = false;
+            rightFlipperPressed = false;
+
+            if (hearts >= TARGET_HEARTS) {
+                endMessage = 'asi si, cuantos corazoncitos🥰';
+                statusTextEl.textContent = `¡${hearts} corazones! Pulsa Reiniciar para otra partida.`;
+            } else {
+                endMessage = 'son muy poquitos corazones, yo te daria mas, sigue intentando';
+                statusTextEl.textContent = `${hearts} / ${TARGET_HEARTS} corazones · Pulsa Reiniciar`;
+            }
+        }
+
+        function update(dt) {
+            animTime += dt;
+
+            for (const p of particles) {
+                p.x += p.vx * dt;
+                p.y += p.vy * dt;
+                p.life -= dt;
+            }
+            particles = particles.filter(p => p.life > 0);
+
+            for (const b of bumpers) {
+                b.hitFlash = Math.max(0, b.hitFlash - dt * 4);
+            }
+            centerObstacle.hitFlash = Math.max(0, centerObstacle.hitFlash - dt * 4);
+
+            leftFlipper.prevAngle = leftFlipper.angle;
+            rightFlipper.prevAngle = rightFlipper.angle;
+
+            const leftTarget = leftFlipperPressed ? leftFlipper.upAngle : leftFlipper.restAngle;
+            const rightTarget = rightFlipperPressed ? rightFlipper.upAngle : rightFlipper.restAngle;
+
+            const moveSpeed = 24;
+            leftFlipper.angle += (leftTarget - leftFlipper.angle) * Math.min(1, dt * moveSpeed);
+            rightFlipper.angle += (rightTarget - rightFlipper.angle) * Math.min(1, dt * moveSpeed);
+
+            if (gameOver) return;
+
+            const gravity = 590;
+            ball.vy += gravity * dt;
+            ball.x += ball.vx * dt;
+            ball.y += ball.vy * dt;
+
+            const speed = Math.hypot(ball.vx, ball.vy);
+            const maxSpeed = 760;
+            if (speed > maxSpeed) {
+                ball.vx = (ball.vx / speed) * maxSpeed;
+                ball.vy = (ball.vy / speed) * maxSpeed;
+            }
+
+            const leftWall = 18;
+            const rightWall = viewW - 18;
+            const topWall = 18;
+
+            if (ball.x - ball.radius < leftWall) {
+                ball.x = leftWall + ball.radius;
+                ball.vx = Math.abs(ball.vx) * 0.78;
+            } else if (ball.x + ball.radius > rightWall) {
+                ball.x = rightWall - ball.radius;
+                ball.vx = -Math.abs(ball.vx) * 0.78;
+            }
+
+            if (ball.y - ball.radius < topWall) {
+                ball.y = topWall + ball.radius;
+                ball.vy = Math.abs(ball.vy) * 0.72;
+            }
+
+            const guideLeftStart = { x: leftWall, y: viewH - 122 };
+            const guideLeftEnd = { x: leftFlipper.x, y: leftFlipper.y };
+            const cpL = closestPointOnSegment(ball.x, ball.y, guideLeftStart.x, guideLeftStart.y, guideLeftEnd.x, guideLeftEnd.y);
+            const dL = Math.hypot(ball.x - cpL.x, ball.y - cpL.y);
+            if (dL < ball.radius + 4 && dL > 0.0001) {
+                const nx = (ball.x - cpL.x) / dL;
+                const ny = (ball.y - cpL.y) / dL;
+                ball.x += nx * (ball.radius + 4 - dL);
+                ball.y += ny * (ball.radius + 4 - dL);
+                const vn = ball.vx * nx + ball.vy * ny;
+                if (vn < 0) {
+                    ball.vx -= 1.65 * vn * nx;
+                    ball.vy -= 1.65 * vn * ny;
+                }
+            }
+
+            const guideRightStart = { x: rightWall, y: viewH - 122 };
+            const guideRightEnd = { x: rightFlipper.x, y: rightFlipper.y };
+            const cpR = closestPointOnSegment(ball.x, ball.y, guideRightStart.x, guideRightStart.y, guideRightEnd.x, guideRightEnd.y);
+            const dR = Math.hypot(ball.x - cpR.x, ball.y - cpR.y);
+            if (dR < ball.radius + 4 && dR > 0.0001) {
+                const nx = (ball.x - cpR.x) / dR;
+                const ny = (ball.y - cpR.y) / dR;
+                ball.x += nx * (ball.radius + 4 - dR);
+                ball.y += ny * (ball.radius + 4 - dR);
+                const vn = ball.vx * nx + ball.vy * ny;
+                if (vn < 0) {
+                    ball.vx -= 1.65 * vn * nx;
+                    ball.vy -= 1.65 * vn * ny;
+                }
+            }
+
+            for (const b of bumpers) {
+                const dx = ball.x - b.x;
+                const dy = ball.y - b.y;
+                const dist = Math.hypot(dx, dy);
+                const minDist = ball.radius + b.r;
+                if (dist < minDist && dist > 0.0001) {
+                    const nx = dx / dist;
+                    const ny = dy / dist;
+                    ball.x = b.x + nx * minDist;
+                    ball.y = b.y + ny * minDist;
+                    const kick = Math.max(320, Math.hypot(ball.vx, ball.vy) * 1.12);
+                    ball.vx = nx * kick;
+                    ball.vy = ny * kick;
+                    b.hitFlash = 1;
+                    spawnParticles(b.x + nx * b.r, b.y + ny * b.r, 7);
+                }
+            }
+
+            resolveRectCollision(centerObstacle.x, centerObstacle.y, centerObstacle.w, centerObstacle.h);
+
+            resolveFlipperCollision(leftFlipper, true, dt);
+            resolveFlipperCollision(rightFlipper, false, dt);
+
+            for (let i = centerHearts.length - 1; i >= 0; i--) {
+                const h = centerHearts[i];
+                h.pulsePhase += dt * 4.5;
+                const dist = Math.hypot(ball.x - h.x, ball.y - h.y);
+                if (dist < ball.radius + h.r + 4) {
+                    centerHearts.splice(i, 1);
+                    hearts++;
+                    if (hearts > bestHearts) {
+                        bestHearts = hearts;
+                        localStorage.setItem(BEST_STORAGE_KEY, String(bestHearts));
+                    }
+                    updateHud();
+                    statusTextEl.textContent = hearts >= TARGET_HEARTS
+                        ? `¡${hearts} corazones! ¡Objetivo cumplido!`
+                        : `¡Corazón! (${hearts} / ${TARGET_HEARTS})`;
+                    spawnParticles(h.x, h.y, 12);
+
+                    spawnHeart(centerHearts.length === 0);
+                }
+            }
+
+            if (ball.y - ball.radius > viewH + 14) {
+                finishSingleBallGame();
+            }
+        }
+
+        function drawHeartShape(cx, cy, size, fill, stroke = '#ffffff') {
+            ctx.save();
+            ctx.translate(cx, cy - size * 0.35);
+            ctx.scale(size, size);
+            ctx.beginPath();
+            ctx.moveTo(0, 0.35);
+            ctx.bezierCurveTo(-0.55, -0.15, -0.95, 0.35, 0, 1.0);
+            ctx.bezierCurveTo(0.95, 0.35, 0.55, -0.15, 0, 0.35);
+            ctx.closePath();
+            ctx.fillStyle = fill;
+            ctx.fill();
+            if (stroke) {
+                ctx.strokeStyle = stroke;
+                ctx.lineWidth = 0.1;
+                ctx.stroke();
+            }
+            ctx.restore();
+        }
+
+        function drawWrappedMessage(text, cx, cy, maxWidth, lineHeight) {
+            const words = text.split(' ');
+            const lines = [];
+            let currentLine = '';
+
+            for (const word of words) {
+                const testLine = currentLine ? `${currentLine} ${word}` : word;
+                if (ctx.measureText(testLine).width > maxWidth && currentLine) {
+                    lines.push(currentLine);
+                    currentLine = word;
+                } else {
+                    currentLine = testLine;
+                }
+            }
+            if (currentLine) lines.push(currentLine);
+
+            const totalH = lines.length * lineHeight;
+            let startY = cy - totalH * 0.5 + lineHeight * 0.5;
+
+            for (const line of lines) {
+                ctx.fillText(line, cx, startY);
+                startY += lineHeight;
+            }
+        }
+
+        function drawTable() {
+            const bgGrad = ctx.createLinearGradient(0, 0, 0, viewH);
+            bgGrad.addColorStop(0, '#fff7fa');
+            bgGrad.addColorStop(0.55, '#fce5ef');
+            bgGrad.addColorStop(1, '#f4cfe0');
+            ctx.fillStyle = bgGrad;
+            ctx.fillRect(0, 0, viewW, viewH);
+
+            ctx.save();
+            ctx.fillStyle = leftFlipperPressed ? 'rgba(140, 74, 99, 0.13)' : 'rgba(255, 255, 255, 0.18)';
+            ctx.fillRect(0, viewH - 95, viewW * 0.5, 95);
+
+            ctx.fillStyle = rightFlipperPressed ? 'rgba(140, 74, 99, 0.13)' : 'rgba(255, 255, 255, 0.18)';
+            ctx.fillRect(viewW * 0.5, viewH - 95, viewW * 0.5, 95);
+
+            ctx.strokeStyle = 'rgba(140, 74, 99, 0.16)';
+            ctx.setLineDash([5, 6]);
+            ctx.beginPath();
+            ctx.moveTo(viewW * 0.5, viewH - 85);
+            ctx.lineTo(viewW * 0.5, viewH - 12);
+            ctx.stroke();
+            ctx.restore();
+
+            ctx.strokeStyle = '#8c4a63';
+            ctx.lineWidth = 5;
+            ctx.beginPath();
+            ctx.roundRect(14, 14, viewW - 28, viewH - 28, 22);
+            ctx.stroke();
+
+            ctx.strokeStyle = '#7c3e56';
+            ctx.lineWidth = 6;
+            ctx.lineCap = 'round';
+            ctx.beginPath();
+            ctx.moveTo(18, viewH - 122);
+            ctx.lineTo(leftFlipper.x, leftFlipper.y);
+            ctx.moveTo(viewW - 18, viewH - 122);
+            ctx.lineTo(rightFlipper.x, rightFlipper.y);
+            ctx.stroke();
+
+            ctx.save();
+            ctx.beginPath();
+            ctx.roundRect(centerObstacle.x, centerObstacle.y, centerObstacle.w, centerObstacle.h, 11);
+            ctx.fillStyle = centerObstacle.hitFlash > 0.1 ? '#ff6fa5' : '#9d5671';
+            ctx.fill();
+            ctx.lineWidth = 2.5;
+            ctx.strokeStyle = '#6d354b';
+            ctx.stroke();
+            ctx.restore();
+
+            for (const b of bumpers) {
+                ctx.save();
+                ctx.beginPath();
+                ctx.arc(b.x, b.y, b.r + b.hitFlash * 3, 0, Math.PI * 2);
+                ctx.fillStyle = b.hitFlash > 0.1 ? '#ff85b3' : '#d6456b';
+                ctx.fill();
+                ctx.lineWidth = 2.5;
+                ctx.strokeStyle = '#7d223b';
+                ctx.stroke();
+
+                ctx.beginPath();
+                ctx.arc(b.x, b.y, b.r * 0.45, 0, Math.PI * 2);
+                ctx.fillStyle = '#fff7fa';
+                ctx.fill();
+                ctx.restore();
+            }
+
+            for (const h of centerHearts) {
+                const scalePulse = 1 + Math.sin(h.pulsePhase) * 0.08;
+                ctx.save();
+                ctx.shadowColor = 'rgba(255, 71, 133, 0.55)';
+                ctx.shadowBlur = 12;
+                drawHeartShape(h.x, h.y + 4, h.r * scalePulse, '#ff4785', '#ffffff');
+                ctx.restore();
+            }
+
+            const drawSingleFlipper = (flip, active) => {
+                const tipX = flip.x + Math.cos(flip.angle) * flip.len;
+                const tipY = flip.y + Math.sin(flip.angle) * flip.len;
+
+                ctx.save();
+                ctx.lineCap = 'round';
+                ctx.lineWidth = flip.thickness;
+                ctx.strokeStyle = active ? '#ff4785' : '#8c4a63';
+                ctx.beginPath();
+                ctx.moveTo(flip.x, flip.y);
+                ctx.lineTo(tipX, tipY);
+                ctx.stroke();
+
+                ctx.fillStyle = '#fff7fa';
+                ctx.beginPath();
+                ctx.arc(flip.x, flip.y, 4, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+            };
+
+            drawSingleFlipper(leftFlipper, leftFlipperPressed);
+            drawSingleFlipper(rightFlipper, rightFlipperPressed);
+
+            for (const p of particles) {
+                ctx.save();
+                ctx.globalAlpha = Math.max(0, p.life / p.maxLife);
+                ctx.fillStyle = '#ff4785';
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+            }
+
+            if (!gameOver) {
+                ctx.save();
+                ctx.shadowColor = 'rgba(140, 74, 99, 0.35)';
+                ctx.shadowBlur = 8;
+                const ballGrad = ctx.createRadialGradient(
+                    ball.x - 3.5,
+                    ball.y - 3.5,
+                    2,
+                    ball.x,
+                    ball.y,
+                    ball.radius
+                );
+                ballGrad.addColorStop(0, '#ffffff');
+                ballGrad.addColorStop(0.55, '#f2bfd3');
+                ballGrad.addColorStop(1, '#8c4a63');
+                ctx.fillStyle = ballGrad;
+                ctx.beginPath();
+                ctx.arc(ball.x, ball.y, ball.radius, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.strokeStyle = '#6d354b';
+                ctx.lineWidth = 1.6;
+                ctx.stroke();
+                ctx.restore();
+            } else {
+                const boxW = Math.min(310, viewW - 48);
+                const boxH = 112;
+                const boxX = (viewW - boxW) * 0.5;
+                const boxY = viewH * 0.5 - boxH * 0.5;
+
+                ctx.save();
+                ctx.fillStyle = 'rgba(255, 255, 255, 0.92)';
+                ctx.beginPath();
+                ctx.roundRect(boxX, boxY, boxW, boxH, 22);
+                ctx.fill();
+                ctx.strokeStyle = 'rgba(140, 74, 99, 0.5)';
+                ctx.lineWidth = 2;
+                ctx.stroke();
+
+                ctx.fillStyle = '#8c4a63';
+                ctx.font = '800 15.5px Nunito, sans-serif';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                drawWrappedMessage(endMessage, viewW * 0.5, viewH * 0.5 - 8, boxW - 28, 22);
+
+                ctx.fillStyle = '#6d535e';
+                ctx.font = '700 12.5px Nunito, sans-serif';
+                ctx.fillText('Pulsa Reiniciar para jugar otra bola', viewW * 0.5, boxY + boxH - 18);
+                ctx.restore();
+            }
+        }
+
+        function loop(now) {
+            const dt = Math.min(0.05, (now - lastTime) / 1000);
+            lastTime = now;
+            update(dt);
+            drawTable();
+            requestAnimationFrame(loop);
+        }
+
+        resetBtn.addEventListener('click', resetGame);
+        window.addEventListener('resize', syncCanvas);
+
+        syncCanvas();
+        resetGame();
+        requestAnimationFrame(loop);
+    </script>
+</body>
+</html>
