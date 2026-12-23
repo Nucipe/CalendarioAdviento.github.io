@@ -1,0 +1,651 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Día 24 · Calendario de Adviento</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Nunito', sans-serif;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 24px 16px 64px;
+            background-image: linear-gradient(rgba(255, 248, 250, 0.28), rgba(255, 248, 250, 0.28)), url('fondo.jpg');
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            color: #4a3b42;
+            overflow-x: hidden;
+        }
+
+        .top-bar {
+            width: 100%;
+            max-width: 1040px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 14px;
+            z-index: 20;
+        }
+
+        .back-btn, .reset-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            text-decoration: none;
+            color: #8c4a63;
+            background: rgba(255, 255, 255, 0.72);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            padding: 10px 18px;
+            border-radius: 50px;
+            font-weight: 700;
+            font-size: 0.92rem;
+            border: 1px solid rgba(255, 255, 255, 0.8);
+            box-shadow: 0 8px 32px rgba(180, 130, 150, 0.15);
+            cursor: pointer;
+            font-family: 'Nunito', sans-serif;
+            transition: transform 0.2s ease, background 0.2s ease;
+        }
+
+        .back-btn:hover, .reset-btn:hover {
+            transform: translateY(-2px);
+            background: rgba(255, 255, 255, 0.88);
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 18px;
+            background: rgba(255, 255, 255, 0.72);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            padding: 18px 32px;
+            border-radius: 28px;
+            box-shadow: 0 8px 32px rgba(180, 130, 150, 0.15);
+            border: 1px solid rgba(255, 255, 255, 0.8);
+            max-width: 640px;
+            width: 100%;
+            z-index: 10;
+        }
+
+        h1 {
+            font-family: 'Great Vibes', cursive;
+            font-size: clamp(2.8rem, 6vw, 4.1rem);
+            font-weight: 400;
+            color: #8c4a63;
+            line-height: 1.1;
+            margin-bottom: 4px;
+            text-shadow: 1px 1px 2px rgba(255, 255, 255, 0.8);
+        }
+
+        .subtitle {
+            font-size: clamp(0.9rem, 2.2vw, 1.05rem);
+            font-weight: 600;
+            color: #6d535e;
+        }
+
+        .game-card {
+            width: 100%;
+            max-width: 520px;
+            background: rgba(255, 255, 255, 0.74);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            border-radius: 30px;
+            padding: 18px 14px 22px;
+            border: 1px solid rgba(255, 255, 255, 0.82);
+            box-shadow: 0 8px 32px rgba(180, 130, 150, 0.15);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 12px;
+            z-index: 5;
+        }
+
+        .hud-bar {
+            width: 100%;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            padding: 11px 16px;
+            border-radius: 20px;
+            background: rgba(255, 248, 250, 0.78);
+            border: 1px solid rgba(176, 112, 137, 0.25);
+            font-size: 0.92rem;
+            font-weight: 700;
+            color: #6d535e;
+        }
+
+        .score-badge, .status-text {
+            color: #8c4a63;
+            font-weight: 800;
+        }
+
+        .board-wrap {
+            width: 100%;
+            height: 540px;
+            border-radius: 24px;
+            overflow: hidden;
+            border: 2px solid rgba(140, 74, 99, 0.45);
+            background: linear-gradient(180deg, #fff6f9 0%, #fce5ef 100%);
+            box-shadow: inset 0 0 22px rgba(140, 74, 99, 0.1);
+            position: relative;
+            touch-action: manipulation;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        .lanes {
+            position: absolute;
+            inset: 0;
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            pointer-events: none;
+        }
+
+        .lane-line {
+            border-right: 1px solid rgba(140, 74, 99, 0.18);
+            height: 100%;
+        }
+
+        .lane-line:last-child {
+            border-right: none;
+        }
+
+        .hit-line {
+            position: absolute;
+            left: 0;
+            right: 0;
+            bottom: 84px;
+            height: 3px;
+            background: rgba(255, 71, 133, 0.35);
+            pointer-events: none;
+            z-index: 2;
+        }
+
+        .tiles-layer {
+            position: absolute;
+            inset: 0;
+            z-index: 3;
+        }
+
+        .tile {
+            position: absolute;
+            width: 25%;
+            padding: 3px;
+            cursor: pointer;
+            will-change: transform;
+        }
+
+        .tile-inner {
+            width: 100%;
+            height: 100%;
+            border-radius: 14px;
+            overflow: hidden;
+            border: 2px solid rgba(255, 255, 255, 0.92);
+            box-shadow: 0 6px 14px rgba(140, 74, 99, 0.25);
+            background-color: #d98eab;
+            background-size: cover;
+            background-position: center;
+            transition: opacity 0.14s ease, transform 0.14s ease;
+        }
+
+        .tile.hit .tile-inner {
+            opacity: 0.28;
+            transform: scale(0.92);
+            border-color: #ff4785;
+        }
+
+        .tile.missed .tile-inner {
+            border-color: #c93055;
+            box-shadow: 0 0 18px rgba(201, 48, 85, 0.65);
+        }
+
+        .key-hints {
+            position: absolute;
+            left: 0;
+            right: 0;
+            bottom: 12px;
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            text-align: center;
+            font-size: 0.85rem;
+            font-weight: 800;
+            color: rgba(140, 74, 99, 0.45);
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .overlay {
+            position: absolute;
+            inset: 0;
+            background: rgba(255, 248, 250, 0.78);
+            backdrop-filter: blur(4px);
+            -webkit-backdrop-filter: blur(4px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            z-index: 10;
+        }
+
+        .overlay.hidden {
+            display: none;
+        }
+
+        .overlay-card {
+            background: rgba(255, 255, 255, 0.94);
+            border: 2px solid rgba(140, 74, 99, 0.42);
+            border-radius: 26px;
+            padding: 24px 22px;
+            text-align: center;
+            max-width: 310px;
+            width: 100%;
+            box-shadow: 0 12px 32px rgba(140, 74, 99, 0.18);
+        }
+
+        .overlay-card h2 {
+            font-family: 'Great Vibes', cursive;
+            font-size: 2.3rem;
+            font-weight: 400;
+            color: #8c4a63;
+            margin-bottom: 6px;
+        }
+
+        .overlay-card p {
+            font-size: 0.94rem;
+            font-weight: 600;
+            color: #6d535e;
+            line-height: 1.45;
+            margin-bottom: 16px;
+        }
+
+        .play-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 12px 28px;
+            border-radius: 50px;
+            border: none;
+            background: #8c4a63;
+            color: #ffffff;
+            font-family: 'Nunito', sans-serif;
+            font-size: 0.98rem;
+            font-weight: 800;
+            cursor: pointer;
+            box-shadow: 0 6px 18px rgba(140, 74, 99, 0.28);
+            transition: transform 0.15s ease, background 0.15s ease;
+        }
+
+        .play-btn:hover {
+            background: #763b52;
+            transform: translateY(-2px);
+        }
+
+        .controls-hint {
+            width: 100%;
+            text-align: center;
+            font-size: 0.86rem;
+            font-weight: 600;
+            color: #6d535e;
+            line-height: 1.5;
+        }
+
+        .controls-hint strong {
+            color: #8c4a63;
+            font-weight: 800;
+        }
+
+        @media (max-width: 520px) {
+            .board-wrap {
+                height: 490px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="top-bar">
+        <a href="index.html" class="back-btn">← Volver al calendario</a>
+        <button type="button" class="reset-btn" id="resetBtn">Reiniciar</button>
+    </div>
+
+    <header>
+        <h1>Día 24</h1>
+        <p class="subtitle">Nuestros recuerdos al ritmo de Santorini Remix</p>
+    </header>
+
+    <main class="game-card">
+        <div class="hud-bar">
+            <span id="scoreText" class="score-badge">Puntos: 0</span>
+            <span id="bestText">Récord: 0</span>
+            <span id="statusText" class="status-text">Feliz Navidad</span>
+        </div>
+
+        <div class="board-wrap" id="board">
+            <div class="lanes">
+                <div class="lane-line"></div>
+                <div class="lane-line"></div>
+                <div class="lane-line"></div>
+                <div class="lane-line"></div>
+            </div>
+            <div class="hit-line"></div>
+            <div class="tiles-layer" id="tilesLayer"></div>
+            <div class="key-hints">
+                <span>D</span>
+                <span>F</span>
+                <span>J</span>
+                <span>K</span>
+            </div>
+
+            <div class="overlay" id="overlay">
+                <div class="overlay-card">
+                    <h2 id="overlayTitle">Nuestro Piano</h2>
+                    <p id="overlayMsg">Toca nuestras fotos antes de que se escapen por abajo. Cada una es un momento contigo.</p>
+                    <button type="button" class="play-btn" id="startBtn">Empezar</button>
+                </div>
+            </div>
+        </div>
+
+        <p class="controls-hint">
+            <strong>En móvil:</strong> toca cada foto según va bajando.<br>
+            <strong>En ordenador:</strong> haz clic o usa las teclas D, F, J y K.
+        </p>
+    </main>
+
+    <!-- Coloca santorini_remix.mp3 en la misma carpeta para que suene la canción -->
+    <audio id="bgMusic" src="santorini_remix.mp3" preload="auto" loop></audio>
+
+    <script>
+        const BEST_KEY = 'adviento_dia24_pianotiles_best_v1';
+
+        const PHOTOS = [
+            'IMG_20231216_163807.jpg',
+            'IMG_20240614_184212.jpg',
+            'IMG_20240614_184219_1.jpg',
+            'IMG_20251005_191923_1.jpg',
+            'IMG-20241214-WA0006.jpg',
+            'Polish_20250725_232609437.jpg',
+            'Polish_20250725_232940947.jpg',
+            'Polish_20250725_233125731.jpg',
+            'Screenshot_2024-01-28-18-14-32-505_com.miui.gallery~2.jpg',
+            'Screenshot_2026-07-22-23-30-24-886_com.google.android.apps.photos.jpg'
+        ];
+
+        // Notas de respaldo (por si aún no has subido el archivo santorini_remix.mp3)
+        const FALLBACK_NOTES = [
+            329.63, 392.00, 440.00, 493.88, 440.00, 392.00, 329.63, 293.66,
+            329.63, 392.00, 523.25, 493.88, 440.00, 392.00, 440.00, 329.63
+        ];
+
+        const board = document.getElementById('board');
+        const tilesLayer = document.getElementById('tilesLayer');
+        const scoreText = document.getElementById('scoreText');
+        const bestText = document.getElementById('bestText');
+        const statusText = document.getElementById('statusText');
+        const overlay = document.getElementById('overlay');
+        const overlayTitle = document.getElementById('overlayTitle');
+        const overlayMsg = document.getElementById('overlayMsg');
+        const startBtn = document.getElementById('startBtn');
+        const resetBtn = document.getElementById('resetBtn');
+        const bgMusic = document.getElementById('bgMusic');
+
+        let boardH = 540;
+        let tileH = 138;
+        let score = 0;
+        let bestScore = Number(localStorage.getItem(BEST_KEY) || 0);
+        let running = false;
+        let tiles = [];
+        let photoIndex = 0;
+        let noteIndex = 0;
+        let lastLane = -1;
+        let speed = 220; // px/segundo
+        let lastTime = performance.now();
+        let usingAudioFile = false;
+        let audioCtx = null;
+
+        function ensureAudioCtx() {
+            if (!audioCtx) {
+                const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+                if (AudioContextClass) {
+                    audioCtx = new AudioContextClass();
+                }
+            }
+            if (audioCtx && audioCtx.state === 'suspended') {
+                audioCtx.resume().catch(() => {});
+            }
+        }
+
+        function playFallbackNote() {
+            ensureAudioCtx();
+            if (!audioCtx) return;
+
+            const freq = FALLBACK_NOTES[noteIndex % FALLBACK_NOTES.length];
+            noteIndex++;
+
+            const now = audioCtx.currentTime;
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(freq, now);
+
+            gain.gain.setValueAtTime(0.001, now);
+            gain.gain.exponentialRampToValueAtTime(0.18, now + 0.02);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.34);
+
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start(now);
+            osc.stop(now + 0.36);
+        }
+
+        function updateHud() {
+            scoreText.textContent = `Puntos: ${score}`;
+            bestText.textContent = `Récord: ${bestScore}`;
+        }
+
+        function pickNextLane() {
+            let lane = Math.floor(Math.random() * 4);
+            if (lane === lastLane) {
+                lane = (lane + 1 + Math.floor(Math.random() * 3)) % 4;
+            }
+            lastLane = lane;
+            return lane;
+        }
+
+        function spawnTile(yPos) {
+            const lane = pickNextLane();
+            const photoSrc = PHOTOS[photoIndex % PHOTOS.length];
+            photoIndex++;
+
+            const el = document.createElement('div');
+            el.className = 'tile';
+            el.style.left = `${lane * 25}%`;
+            el.style.height = `${tileH}px`;
+            el.style.transform = `translate3d(0, ${yPos}px, 0)`;
+
+            const inner = document.createElement('div');
+            inner.className = 'tile-inner';
+            inner.style.backgroundImage = `url('${photoSrc}')`;
+            el.appendChild(inner);
+
+            const tileObj = {
+                el,
+                lane,
+                y: yPos,
+                hit: false
+            };
+
+            el.addEventListener('pointerdown', (e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                hitTile(tileObj);
+            });
+
+            tilesLayer.appendChild(el);
+            tiles.push(tileObj);
+        }
+
+        function hitTile(tileObj) {
+            if (!running || tileObj.hit) return;
+
+            tileObj.hit = true;
+            tileObj.el.classList.add('hit');
+            score++;
+
+            if (score > bestScore) {
+                bestScore = score;
+                localStorage.setItem(BEST_KEY, String(bestScore));
+            }
+
+            speed = Math.min(460, 220 + score * 3.8);
+            updateHud();
+
+            if (!usingAudioFile) {
+                playFallbackNote();
+            }
+        }
+
+        function hitLaneByKey(lane) {
+            if (!running) return;
+            // Busca la ficha sin tocar más baja en ese carril
+            const candidates = tiles
+                .filter(t => !t.hit && t.lane === lane && t.y + tileH > 0)
+                .sort((a, b) => b.y - a.y);
+
+            if (candidates.length > 0) {
+                hitTile(candidates[0]);
+            }
+        }
+
+        function stopMusic() {
+            bgMusic.pause();
+            bgMusic.currentTime = 0;
+        }
+
+        function endGame(missedTile) {
+            running = false;
+            stopMusic();
+
+            if (missedTile) {
+                missedTile.el.classList.add('missed');
+            }
+
+            overlayTitle.textContent = score >= 30 ? '¡Increíble!' : '¡Casi!';
+            overlayMsg.textContent = score >= 30
+                ? `Hiciste ${score} puntos recorriendo nuestros momentos juntos. Gracias por este año contigo.`
+                : `Se escapó una foto en ${score} puntos. Pulsa para volver a intentarlo.`;
+            startBtn.textContent = 'Jugar otra vez';
+            overlay.classList.remove('hidden');
+            statusText.textContent = 'Fin de la canción';
+        }
+
+        function startGame() {
+            boardH = board.clientHeight || 540;
+            tileH = Math.max(122, Math.round(boardH * 0.255));
+            tilesLayer.innerHTML = '';
+            tiles = [];
+            score = 0;
+            photoIndex = 0;
+            noteIndex = 0;
+            lastLane = -1;
+            speed = 220;
+            running = true;
+            updateHud();
+            statusText.textContent = '¡Toca las fotos!';
+            overlay.classList.add('hidden');
+
+            // Genera las primeras fichas arriba para arrancar con fluidez
+            let y = -tileH;
+            for (let i = 0; i < 6; i++) {
+                spawnTile(y);
+                y -= tileH;
+            }
+
+            usingAudioFile = false;
+            bgMusic.currentTime = 0;
+            const playPromise = bgMusic.play();
+            if (playPromise !== undefined) {
+                playPromise
+                    .then(() => {
+                        usingAudioFile = true;
+                    })
+                    .catch(() => {
+                        usingAudioFile = false;
+                        ensureAudioCtx();
+                    });
+            }
+
+            lastTime = performance.now();
+        }
+
+        function loop(now) {
+            const dt = Math.min(0.05, (now - lastTime) / 1000);
+            lastTime = now;
+
+            if (running) {
+                let highestY = boardH;
+
+                for (const t of tiles) {
+                    t.y += speed * dt;
+                    t.el.style.transform = `translate3d(0, ${t.y}px, 0)`;
+
+                    if (t.y < highestY) highestY = t.y;
+
+                    if (!t.hit && t.y > boardH - 12) {
+                        endGame(t);
+                        break;
+                    }
+                }
+
+                if (running) {
+                    if (highestY > -tileH) {
+                        spawnTile(highestY - tileH);
+                    }
+
+                    // Limpia fichas que ya salieron
+                    for (let i = tiles.length - 1; i >= 0; i--) {
+                        if (tiles[i].y > boardH + tileH) {
+                            tiles[i].el.remove();
+                            tiles.splice(i, 1);
+                        }
+                    }
+                }
+            }
+
+            requestAnimationFrame(loop);
+        }
+
+        startBtn.addEventListener('click', startGame);
+        resetBtn.addEventListener('click', startGame);
+
+        window.addEventListener('keydown', (e) => {
+            if (!running) return;
+            const k = e.key.toLowerCase();
+            if (k === 'd') hitLaneByKey(0);
+            else if (k === 'f') hitLaneByKey(1);
+            else if (k === 'j') hitLaneByKey(2);
+            else if (k === 'k') hitLaneByKey(3);
+        });
+
+        updateHud();
+        requestAnimationFrame(loop);
+    </script>
+</body>
+</html>
